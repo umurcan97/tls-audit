@@ -4,7 +4,7 @@
 **Project:** Topic 10 - TLS Configuration Auditing and Hardening
 **Date:** December 2026
 
----
+***
 
 ## Abstract
 
@@ -14,7 +14,7 @@ Our results show that the C# test harness achieves perfect precision (1.0) and p
 
 **Keywords:** TLS, configuration auditing, hardening, Mozilla Intermediate, Mozilla Modern, SslStream, test harness, precision, recall
 
----
+***
 
 ## 1. Problem and Research Questions
 
@@ -28,7 +28,7 @@ This project addresses three research questions:
 
 Our hypothesis is that hardening does not impose a statistically significant latency penalty, and that automated auditing can achieve perfect precision for seeded defects while requiring broader test coverage for baseline weaknesses.
 
----
+***
 
 ## 2. Threat Model
 
@@ -42,38 +42,36 @@ Our hypothesis is that hardening does not impose a statistically significant lat
 
 **Success criteria:** Detection accuracy is measured as precision, recall, and F1 against ground-truth labels. Latency is measured as mean, median, P95, P99, and Cohens d effect size. Compatibility is assessed by documented client capabilities.
 
----
+***
 
 ## 3. Related Work
 
-TLS configuration auditing has been studied extensively. The Mozilla Foundation publishes machine-readable TLS configuration profiles (Intermediate, Modern) that are widely used as hardening baselines [1]. The testssl.sh tool [2] provides comprehensive TLS auditing and is widely used in industry. sslscan [3] offers similar functionality with a focus on cipher enumeration.
+### 3.1 TLS Hardening Guidelines
 
-Academic work on TLS misconfiguration detection includes Durumeric et al. [4] who scanned the entire IPv4 address space and found widespread weak TLS configurations. Fahl et al. [5] studied SSL/TLS errors in mobile applications. Kotzias et al. [6] analyzed the TLS ecosystem and found that certificate validation errors are common.
+The Mozilla Foundation publishes machine-readable TLS configuration profiles (Intermediate, Modern) that are widely used as hardening baselines [1]. These profiles specify protocol versions, cipher suites, HSTS, and OCSP stapling requirements. The OWASP Transport Layer Protection Cheat Sheet [7] provides practical recommendations for web application developers. The NIST SP 800-52 Revision 2 [8] specifies TLS implementation requirements for U.S. government systems. **Gap:** These guidelines define what a hardened configuration should look like, but do not quantify the operational cost (latency, compatibility) of applying them.
 
-On the hardening side, the Mozilla TLS guidelines [1] and the OWASP Transport Layer Protection Cheat Sheet [7] provide practical recommendations. The NIST SP 800-52 Revision 2 [8] specifies TLS implementation requirements for U.S. government systems.
+### 3.2 TLS Auditing Tools
 
-Our work differs from prior work in three ways: (1) we use a C# test harness (not a shell script) to detect TLS misconfigurations, (2) we measure latency overhead with statistical rigor (Cohens d), and (3) we quantify detection accuracy against ground-truth labels in a controlled laboratory environment.
+The testssl.sh tool [2] provides comprehensive TLS auditing with JSON output and is widely used in industry. sslscan [3] offers similar functionality with a focus on cipher enumeration. **Gap:** These tools are shell-based and their detection accuracy is rarely quantified against ground-truth labels in a controlled setting.
 
-**References:**
+### 3.3 Empirical TLS Studies
 
-[1] Mozilla Foundation. "Security/Server Side TLS." https://wiki.mozilla.org/Security/Server_Side_TLS (accessed December 2026).
+Durumeric et al. [4] scanned the entire IPv4 address space and found widespread weak TLS configurations (e.g., TLS 1.0, RC4). Fahl et al. [5] studied SSL/TLS errors in mobile applications and found that many apps accept invalid certificates. Kotzias et al. [6] analyzed the TLS ecosystem and found that certificate validation errors are common. **Gap:** These studies measure the prevalence of misconfigurations at scale, but do not evaluate the accuracy of detection tools or the latency cost of hardening.
 
-[2] D. Wetter. "testssl.sh - Testing TLS/SSL encryption anywhere on the net." https://testssl.sh (accessed December 2026).
+### 3.4 Positioning
 
-[3] A. T. Ltd. "sslscan - Fast SSL Scanner." https://github.com/rbsec/sslscan (accessed December 2026).
+Our work differs from prior work in three ways: (1) we use a C# test harness (not a shell script) to detect TLS misconfigurations, (2) we measure latency overhead with statistical rigor (Cohens d), and (3) we quantify detection accuracy against ground-truth labels in a controlled laboratory environment. Table 1 summarizes the comparison.
 
-[4] Z. Durumeric, J. Kasten, M. Bailey, and J. A. Halderman. "Analysis of the HTTPS Certificate Ecosystem." In Proceedings of the 2013 Internet Measurement Conference (IMC), 2013.
+| Study | Focus | Method | Detection Accuracy | Latency Cost |
+|-------|-------|--------|-------------------|--------------|
+| Mozilla [1] | Guidelines | Document | N/A | N/A |
+| testssl.sh [2] | Tool | Shell | Not quantified | Not measured |
+| Durumeric [4] | Prevalence | IPv4 scan | N/A | N/A |
+| Fahl [5] | Mobile apps | Static analysis | N/A | N/A |
+| Kotzias [6] | Ecosystem | Longitudinal | N/A | N/A |
+| **This work** | **Audit + hardening** | **C# harness** | **Precision/Recall/F1** | **Cohens d** |
 
-[5] S. Fahl, M. Harbach, T. Muders, L. Baumgartner, B. Freisleben, and M. Smith. "Why Eve and Mallory Love Android: An Analysis of Android SSL (In)Security." In Proceedings of the 2012 ACM Conference on Computer and Communications Security (CCS), 2012.
-
-[6] P. Kotzias, A. Razaghpanah, J. Amann, and N. Vallina-Rodriguez. "Coming of Age: A Longitudinal Study of TLS Deployment." In Proceedings of the 2018 Internet Measurement Conference (IMC), 2018.
-
-[7] OWASP Foundation. "Transport Layer Protection Cheat Sheet." https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html (accessed December 2026).
-
-[8] National Institute of Standards and Technology. "SP 800-52 Rev. 2: Guidelines for the Selection, Configuration, and Use of TLS Implementations." 2019.
-
----
-
+***
 ## 4. Method and Experimental Design
 
 ### 4.1 Test Environment
@@ -121,7 +119,7 @@ For TLS 1.3 tests on Windows 10 (where Schannel does not support TLS 1.3), opens
 4. Compute Cohens d for latency comparisons.
 5. Repeat latency measurements (200 samples for baseline and intermediate, 50 for modern due to openssl process overhead).
 
----
+***
 
 ## 5. Results
 
@@ -182,7 +180,7 @@ Interpretation: Hardening does not add latency. The Intermediate profile is slig
 
 Interpretation: The Intermediate profile preserves compatibility with Java 8, Android 5.0, and Windows 10 curl while eliminating all seeded defects. The Modern profile drops legacy clients (Java 8, Android 5, IE 11, Windows 10 Schannel) but provides the strongest security. The Intermediate profile is the recommended default for general deployment.
 
----
+***
 
 ## 6. Discussion
 
@@ -205,7 +203,7 @@ Two platform limitations affected the experiments:
 1. OpenSSL 4.1.1 removed TLS 1.0 client support (no protocols available). TLS 1.0 detection was therefore performed with .NET SslStream, which still supports TLS 1.0.
 2. Windows 10 Schannel does not support TLS 1.3. TLS 1.3 tests on Modern were performed with openssl s_client via Process.Start. The openssl process startup overhead (~1050 ms) dominates the latency measurement for Modern.
 
----
+***
 
 ## 7. Threats to Validity
 
@@ -217,7 +215,7 @@ Two platform limitations affected the experiments:
 
 **Conclusion validity:** Cohens d is used to assess effect size. The latency comparison between baseline and Intermediate (d = -0.131) is negligible. The Modern comparison (d = 138.831) is an artifact of openssl process overhead and should not be interpreted as a latency difference.
 
----
+***
 
 ## 8. Ethical and Data Considerations
 
@@ -229,7 +227,7 @@ All experiments run in an isolated Docker lab on the local host. No external sys
 
 **Authorization:** All targets are local Docker containers owned by the project team. No third-party systems were tested.
 
----
+***
 
 ## 9. Conclusion
 
@@ -241,7 +239,7 @@ This project evaluated TLS configuration auditing and hardening in a controlled 
 
 Future work includes: (1) adding tests for the remaining 6 baseline weaknesses, (2) measuring latency on Windows 11 or Linux where SslStream supports TLS 1.3, (3) extending the compatibility matrix with live client testing, and (4) comparing the C# harness with testssl.sh on the same targets.
 
----
+***
 
 ## 10. References
 
@@ -261,7 +259,7 @@ Future work includes: (1) adding tests for the remaining 6 baseline weaknesses, 
 
 [8] National Institute of Standards and Technology. "SP 800-52 Rev. 2: Guidelines for the Selection, Configuration, and Use of TLS Implementations." 2019.
 
----
+***
 
 ## Appendices
 
@@ -321,4 +319,7 @@ All code and data are original and released under the MIT License. All targets a
 - The compatibility matrix is based on documented client capabilities, not live testing.
 - The C# harness covers 2 of 8 baseline weaknesses (recall = 0.25).
 - All experiments run in an isolated Docker lab on a single host.
+
+
+
 
