@@ -36,3 +36,26 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
       results/
       docker-compose.yml
       README.md
+
+## Faz 3 - Seeded Defect Containers
+
+| Container | Port | Seeded Defect | Defect ID | Test |
+|-----------|------|---------------|-----------|------|
+| baseline | 8443 | TLS 1.0/1.1, SHA-1 cert, weak ciphers | BL-01..BL-08 | 2 tests |
+| expired-cert | 8446 | Expired certificate | EC-01 | ExpiredCert_IsDetected |
+| wrong-cn | 8447 | CN/SAN mismatch | WH-01 | WrongCN_IsDetected |
+| weak-cipher | 8448 | TLS 1.0/1.1 only (TLS 1.2 rejected) | WP-01 | WeakProtocol_IsDetected |
+
+## Test Suite
+
+- BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
+- SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1)
+- Total: 6 tests, all passing
+
+## Detection Results
+
+JSON reports are written to results/detection/ after each test run:
+- expired-cert.json
+- wrong-cn.json
+- weak-protocol.json
+- sha1-defect.json
