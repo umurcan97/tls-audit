@@ -117,7 +117,7 @@ For TLS 1.3 tests on Windows 10 (where Schannel does not support TLS 1.3), opens
 2. Run dotnet test to execute all 17 tests.
 3. Collect JSON reports from results/detection/, results/performance/, and results/metrics/.
 4. Compute Cohens d for latency comparisons.
-5. Repeat latency measurements (200 samples for baseline and intermediate, 50 for modern due to openssl process overhead).
+5. Repeat latency measurements: 200 samples for baseline and intermediate (SslStream), 50 samples for modern (openssl via Process.Start). The lower sample count for modern is necessary because each openssl invocation spawns a new process (~1050 ms overhead), making 200 samples impractical. This methodological difference is documented in Section 7 (Threats to Validity).
 
 ***
 
@@ -319,6 +319,7 @@ All code and data are original and released under the MIT License. All targets a
 - The compatibility matrix is based on documented client capabilities, not live testing.
 - The C# harness covers 2 of 8 baseline weaknesses (recall = 0.25).
 - All experiments run in an isolated Docker lab on a single host.
+
 
 
 
