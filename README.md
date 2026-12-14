@@ -1,4 +1,4 @@
-﻿# TLS Audit & Hardening
+# TLS Audit & Hardening
 
 Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme ve sertlestirme projesi.
 
@@ -23,19 +23,14 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
 ## Onemli Notlar
 - nginx:1.24-alpine kullaniliyor; 1.27-alpine SHA-1 sertifikasini reddediyor (OpenSSL 3.x ca md too weak).
 - ssl_conf_command CipherString "DEFAULT:@SECLEVEL=0" satiri OpenSSL security level'i dusurur.
-- OpenSSL 4.x TLS 1.0 istemci desteğini kaldırdı; TLS 1.0 doğrulaması .NET SslStream ile yapılır.
+- OpenSSL 4.x TLS 1.0 istemci destegini kaldirdi; TLS 1.0 dogrulamasi .NET SslStream ile yapilir.
+- Windows 10 Schannel TLS 1.3 desteklemez; TLS 1.3 testleri openssl ile yapilir.
 
-## Proje Yapisi
+## Faz 2 - Baseline
 
-    tls-audit/
-      configs/baseline/nginx.conf
-      certs/generate-certs.ps1
-      src/TlsAudit.Core/
-      src/TlsAudit.Tests/
-      docs/ground-truth.md
-      results/
-      docker-compose.yml
-      README.md
+| Container | Port | Config |
+|-----------|------|--------|
+| baseline | 8443 | TLS 1.0/1.1/1.2, SHA-1 cert, weak ciphers |
 
 ## Faz 3 - Seeded Defect Containers
 
@@ -46,20 +41,6 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
 | wrong-cn | 8447 | CN/SAN mismatch | WH-01 | WrongCN_IsDetected |
 | weak-cipher | 8448 | TLS 1.0/1.1 only (TLS 1.2 rejected) | WP-01 | WeakProtocol_IsDetected |
 
-## Test Suite
-
-- BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
-- SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1)
-- Total: 6 tests, all passing
-
-## Detection Results
-
-JSON reports are written to results/detection/ after each test run:
-- expired-cert.json
-- wrong-cn.json
-- weak-protocol.json
-- sha1-defect.json
-
 ## Faz 4 - Hardened Configurations
 
 | Container | Port | Profile | Features |
@@ -67,18 +48,57 @@ JSON reports are written to results/detection/ after each test run:
 | hardened-intermediate | 8444 | Mozilla Intermediate | TLS 1.2+1.3, strong ciphers, HSTS, OCSP |
 | hardened-modern | 8445 | Mozilla Modern | TLS 1.3 only, HSTS, OCSP |
 
-## Hardened Test Suite (7 tests)
+## Test Suite (14 tests)
 
-- Intermediate_TLS12_Works
-- Intermediate_TLS13_Works (openssl, Windows 10 Schannel sinirlamasi)
-- Intermediate_TLS10_Rejected
-- Intermediate_HasHSTS
-- Modern_TLS13_Works (openssl)
-- Modern_TLS12_Rejected
-- Modern_HasHSTS (openssl)
+- BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
+- SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1)
+- HardenedConfigTests: 7 tests (TLS 1.2/1.3, HSTS, TLS 1.0/1.2 rejection)
+- LatencyTests: 1 test (baseline, intermediate, modern)
 
-## Windows 10 TLS 1.3 Sinirlamasi
+## Faz 5 - Latency Measurement
 
-Windows 10 Schannel TLS 1.3'u desteklemez. Bu nedenle TLS 1.3 testleri
-SslStream yerine openssl s_client cagrisi ile yapilir.
-Sunucu tarafinda TLS 1.3 calistigi openssl ile dogrulanmistir.
+| Container | Samples | Mean (ms) | Median (ms) | P95 (ms) | P99 (ms) | StdDev (ms) |
+|-----------|---------|-----------|-------------|----------|----------|-------------|
+| baseline | 200 | 2.24 | 1.92 | 2.89 | 5.10 | 2.65 |
+| hardened-intermediate | 200 | 1.99 | 1.94 | 2.55 | 4.28 | 0.47 |
+| hardened-modern | 50 | 1050.11 | 1050.99 | 1067.61 | 1084.33 | 10.34 |
+
+Cohen's d:
+- Baseline vs Intermediate: -0.131 (negligible)
+- Baseline vs Modern: 138.831 (large, but artifact of openssl process overhead)
+- Intermediate vs Modern: 143.205 (large, but artifact of openssl process overhead)
+
+Key finding: Hardening does NOT add latency. Intermediate is slightly faster
+and more consistent than baseline. Modern measurements are dominated by
+openssl process startup overhead (~1050 ms), not actual TLS handshake time.
+
+## Detection Results
+
+JSON reports are written to results/detection/:
+- expired-cert.json
+- wrong-cn.json
+- weak-protocol.json
+- sha1-defect.json
+
+## Latency Results
+
+Results are in results/performance/latency.json
+Metrics: mean, median, stdDev, min, max, P95, P99
+
+## Proje Yapisi
+
+    tls-audit/
+      configs/baseline/nginx.conf
+      configs/hardened-intermediate/nginx.conf
+      configs/hardened-modern/nginx.conf
+      configs/expired-cert/nginx.conf
+      configs/wrong-cn/nginx.conf
+      configs/weak-cipher/nginx.conf
+      certs/generate-certs.ps1
+      src/TlsAudit.Core/
+      src/TlsAudit.Tests/
+      docs/ground-truth.md
+      results/detection/
+      results/performance/
+      docker-compose.yml
+      README.md
