@@ -1,0 +1,8 @@
+bin/
+obj/
+certs/*.pem
+certs/*.key
+certs/*.crt
+certs/*.srl
+certs/*.csr
+results/
