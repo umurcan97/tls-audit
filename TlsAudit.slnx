@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TlsAudit.Core/TlsAudit.Core.csproj" />
+    <Project Path="src/TlsAudit.Tests/TlsAudit.Tests.csproj" />
+  </Folder>
+</Solution>
