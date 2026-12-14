@@ -1,4 +1,4 @@
-# Q&A Preparation - CYS5021 TLS Audit Project
+﻿# Q&A Preparation - CYS5021 TLS Audit Project
 
 ## Muhtemel Sorular ve Cevaplar (20 saniyelik)
 
@@ -78,3 +78,4 @@
 - Zamani takip et, 6. slaytta 7 dakikayi gectiysen 7. slayti kisalt
 - Hardening does not add latency - ana mesaj, vurgula
 - Soru gelirse: cevapla, sonra bu detay backup slaytta de
+

@@ -1,4 +1,4 @@
----
+﻿---
 title: "TLS Configuration Auditing and Hardening"
 subtitle: "A Controlled Laboratory Evaluation"
 author: "CYS5021 Cybersecurity - Topic 10"
@@ -127,13 +127,12 @@ None of these change the core conclusion: automated auditing is fast and accurat
 
 # Contributions & AI Declaration
 
-**Project completed by:** Single student (CYS5021 Topic 10)
+**Project completed by:** Umur Can, Ozge Olgac (CYS5021 Topic 10)
 
-**Components:**
-- Docker environment (6 containers)
-- C# test harness (23 tests, 22 pass, 1 skip)
-- Metrics (precision/recall/F1)
-- Report (12 pages, PDF)
+**Contributions:**
+- Umur Can: Docker environment, C# test harness, metrics, latency measurement, report drafting
+- Ozge Olgac: Report review, requirements compliance, presentation preparation, Q&A preparation
+
 
 **AI use:** Claude (Anthropic) for code generation, documentation, debugging. All AI output validated with dotnet test.
 
@@ -146,3 +145,5 @@ None of these change the core conclusion: automated auditing is fast and accurat
 **Key numbers:** 6 containers, 23 tests, precision=recall=1.0, Cohens d = -0.131
 
 **Thank you!**
+
+

@@ -1,4 +1,6 @@
-# TLS Audit & Hardening
+﻿# TLS Audit & Hardening
+
+**Authors:** Umur Can, Ozge Olgac
 
 Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme ve sertlestirme projesi.
 
@@ -135,3 +137,4 @@ Results are in results/metrics/:
       results/metrics/
       docker-compose.yml
       README.md
+
