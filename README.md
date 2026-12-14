@@ -59,3 +59,26 @@ JSON reports are written to results/detection/ after each test run:
 - wrong-cn.json
 - weak-protocol.json
 - sha1-defect.json
+
+## Faz 4 - Hardened Configurations
+
+| Container | Port | Profile | Features |
+|-----------|------|---------|----------|
+| hardened-intermediate | 8444 | Mozilla Intermediate | TLS 1.2+1.3, strong ciphers, HSTS, OCSP |
+| hardened-modern | 8445 | Mozilla Modern | TLS 1.3 only, HSTS, OCSP |
+
+## Hardened Test Suite (7 tests)
+
+- Intermediate_TLS12_Works
+- Intermediate_TLS13_Works (openssl, Windows 10 Schannel sinirlamasi)
+- Intermediate_TLS10_Rejected
+- Intermediate_HasHSTS
+- Modern_TLS13_Works (openssl)
+- Modern_TLS12_Rejected
+- Modern_HasHSTS (openssl)
+
+## Windows 10 TLS 1.3 Sinirlamasi
+
+Windows 10 Schannel TLS 1.3'u desteklemez. Bu nedenle TLS 1.3 testleri
+SslStream yerine openssl s_client cagrisi ile yapilir.
+Sunucu tarafinda TLS 1.3 calistigi openssl ile dogrulanmistir.
