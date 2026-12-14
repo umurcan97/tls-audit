@@ -281,7 +281,7 @@ Future work includes: (1) extending tests to cover NULL cipher on Linux (OpenSSL
 
 [8] National Institute of Standards and Technology. "SP 800-52 Rev. 2: Guidelines for the Selection, Configuration, and Use of TLS Implementations." 2019.
 [9] E. Rescorla. "The Transport Layer Security (TLS) Protocol Version 1.3." RFC 8446, IETF, 2018.
-[10] K. Bhargavan, C. Brzuska, C. Fournet, M. Green, M. Kohlweiss, and S. Zanella-Beguelin. "Triple Handshakes and Cookie Cutters: Breaking and Protecting RSA Key Exchange." In Proceedings of the 2016 ACM Conference on Computer and Communications Security (CCS), 2016.
+[10] K. Bhargavan, A. Delignat-Lavaud, C. Fournet, A. Pironti, and P-Y. Strub. "Triple Handshakes and Cookie Cutters: Breaking and Protecting RSA Key Exchange." In Proceedings of the 2014 IEEE Symposium on Security and Privacy (S&P), 2014.
 
 ***
 
@@ -368,6 +368,7 @@ All code and data are original and released under the MIT License. All targets a
 | Data licensing + authorization | Met | Appendix G (MIT License, local Docker containers only) |
 | Limitations section | Met | Appendix H (5 limitations) |
 | Report structure | Met | Abstract, 1-10 sections, Appendices A-I |
+
 
 
 
