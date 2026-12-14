@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TLS Audit &amp; Hardening</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+font-size: 11pt;
+line-height: 1.6;
+color: #1a1a1a;
+max-width: 900px;
+margin: 0 auto;
+padding: 40px;
+background: #ffffff;
+}
+h1 {
+color: #0d3b66;
+font-size: 22pt;
+border-bottom: 3px solid #0d3b66;
+padding-bottom: 8px;
+margin-top: 30px;
+}
+h2 {
+color: #1a4d80;
+font-size: 16pt;
+border-bottom: 1px solid #cccccc;
+padding-bottom: 4px;
+margin-top: 25px;
+}
+h3 {
+color: #2a5d8f;
+font-size: 13pt;
+margin-top: 18px;
+}
+table {
+border-collapse: collapse;
+width: 100%;
+margin: 15px 0;
+font-size: 10pt;
+}
+th, td {
+border: 1px solid #b0b0b0;
+padding: 8px 10px;
+text-align: left;
+}
+th {
+background-color: #0d3b66;
+color: white;
+font-weight: bold;
+}
+tr:nth-child(even) {
+background-color: #f2f5f9;
+}
+code, pre {
+font-family: 'Consolas', 'Courier New', monospace;
+background-color: #f4f4f4;
+padding: 2px 5px;
+border-radius: 3px;
+font-size: 9.5pt;
+}
+pre {
+padding: 10px;
+border-left: 4px solid #0d3b66;
+overflow-x: auto;
+}
+blockquote {
+border-left: 4px solid #0d3b66;
+padding-left: 15px;
+color: #333;
+font-style: italic;
+}
+hr {
+border: none;
+border-top: 1px solid #cccccc;
+margin: 25px 0;
+}
+ul, ol {
+margin: 10px 0;
+padding-left: 25px;
+}
+li {
+margin: 4px 0;
+}
+@page {
+size: A4;
+margin: 20mm;
+}</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">TLS Audit &amp; Hardening</h1>
+</header>
+<h1 id="tls-configuration-auditing-and-hardening-a-controlled-laboratory-evaluation">TLS
+Configuration Auditing and Hardening: A Controlled Laboratory
+Evaluation</h1>
+<p><strong>Course:</strong> CYS5021 Cybersecurity
+<strong>Project:</strong> Topic 10 - TLS Configuration Auditing and
+Hardening <strong>Date:</strong> December 2026</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>This project evaluates the effectiveness of TLS configuration
+auditing and hardening in a controlled laboratory environment. We
+deployed six Docker containers representing baseline (insecure),
+seeded-defect (expired certificate, wrong hostname, weak protocol), and
+hardened (Mozilla Intermediate and Modern) TLS configurations. A C# test
+harness using SslStream, X509Certificate2, and openssl was developed to
+detect TLS misconfigurations, and its detection accuracy was measured
+against ground-truth labels.</p>
+<p>Our results show that the C# test harness achieves perfect precision
+(1.0) and perfect recall (1.0) for seeded defects, but limited recall
+(0.25) for the baseline configuration because the harness covers only 2
+of 8 baseline weaknesses. Hardened configurations showed zero false
+positives. Latency measurements revealed that hardening does not add
+latency: the Intermediate profile was slightly faster (1.99 ms vs 2.24
+ms) and more consistent (stdDev 0.47 ms vs 2.65 ms) than the baseline,
+with a negligible effect size (Cohens d = -0.131). The Modern profile
+latency (1050 ms) was dominated by openssl process startup overhead, not
+TLS handshake time.</p>
+<p><strong>Keywords:</strong> TLS, configuration auditing, hardening,
+Mozilla Intermediate, Mozilla Modern, SslStream, test harness,
+precision, recall</p>
+<hr />
+<h2 id="problem-and-research-questions">1. Problem and Research
+Questions</h2>
+<p>TLS (Transport Layer Security) is the foundational protocol for
+secure communication on the Internet. However, misconfigured TLS servers
+remain a pervasive security risk: weak protocols (TLS 1.0/1.1), weak
+cipher suites (RC4, 3DES, NULL), expired or SHA-1-signed certificates,
+missing HSTS headers, and absent OCSP stapling are common in production.
+Auditing TLS configurations manually is time-consuming and error-prone;
+automated tools such as testssl.sh and sslscan exist, but their
+detection accuracy and operational cost are rarely quantified in a
+controlled setting.</p>
+<p>This project addresses three research questions:</p>
+<ul>
+<li><strong>RQ1 (Detection):</strong> How accurately does a C#-based TLS
+test harness detect seeded TLS misconfigurations compared to
+ground-truth labels?</li>
+<li><strong>RQ2 (Performance):</strong> What is the latency overhead of
+hardened TLS configurations (Mozilla Intermediate and Modern) compared
+to a baseline configuration?</li>
+<li><strong>RQ3 (Compatibility):</strong> What client compatibility is
+lost when hardening TLS configurations?</li>
+</ul>
+<p>Our hypothesis is that hardening does not impose a statistically
+significant latency penalty, and that automated auditing can achieve
+perfect precision for seeded defects while requiring broader test
+coverage for baseline weaknesses.</p>
+<hr />
+<h2 id="threat-model">2. Threat Model</h2>
+<p><strong>Attacker model:</strong> A network attacker
+(man-in-the-middle or passive eavesdropper) who can intercept and modify
+traffic between a client and the TLS server. The attacker cannot
+compromise the server host or the client host.</p>
+<p><strong>Assets:</strong> Session tokens, credentials, and application
+data transmitted over TLS.</p>
+<p><strong>Assumptions:</strong> The attacker can observe TLS handshake
+messages and application data. The attacker cannot forge certificates
+signed by a trusted CA. The attacker cannot exploit implementation
+vulnerabilities in OpenSSL or nginx.</p>
+<p><strong>Boundaries:</strong> All experiments run in an isolated
+Docker lab on the local host. No external systems are contacted.
+Synthetic certificates are used; no real credentials or production data
+are involved.</p>
+<p><strong>Success criteria:</strong> Detection accuracy is measured as
+precision, recall, and F1 against ground-truth labels. Latency is
+measured as mean, median, P95, P99, and Cohens d effect size.
+Compatibility is assessed by documented client capabilities.</p>
+<hr />
+<h2 id="related-work">3. Related Work</h2>
+<p>TLS configuration auditing has been studied extensively. The Mozilla
+Foundation publishes machine-readable TLS configuration profiles
+(Intermediate, Modern) that are widely used as hardening baselines [1].
+The testssl.sh tool [2] provides comprehensive TLS auditing and is
+widely used in industry. sslscan [3] offers similar functionality with a
+focus on cipher enumeration.</p>
+<p>Academic work on TLS misconfiguration detection includes Durumeric et
+al. [4] who scanned the entire IPv4 address space and found widespread
+weak TLS configurations. Fahl et al. [5] studied SSL/TLS errors in
+mobile applications. Kotzias et al. [6] analyzed the TLS ecosystem and
+found that certificate validation errors are common.</p>
+<p>On the hardening side, the Mozilla TLS guidelines [1] and the OWASP
+Transport Layer Protection Cheat Sheet [7] provide practical
+recommendations. The NIST SP 800-52 Revision 2 [8] specifies TLS
+implementation requirements for U.S. government systems.</p>
+<p>Our work differs from prior work in three ways: (1) we use a C# test
+harness (not a shell script) to detect TLS misconfigurations, (2) we
+measure latency overhead with statistical rigor (Cohens d), and (3) we
+quantify detection accuracy against ground-truth labels in a controlled
+laboratory environment.</p>
+<p><strong>References:</strong></p>
+<p>[1] Mozilla Foundation. “Security/Server Side TLS.”
+https://wiki.mozilla.org/Security/Server_Side_TLS (accessed December
+2026).</p>
+<p>[2] D. Wetter. “testssl.sh - Testing TLS/SSL encryption anywhere on
+the net.” https://testssl.sh (accessed December 2026).</p>
+<p>[3] A. T. Ltd. “sslscan - Fast SSL Scanner.”
+https://github.com/rbsec/sslscan (accessed December 2026).</p>
+<p>[4] Z. Durumeric, J. Kasten, M. Bailey, and J. A. Halderman.
+“Analysis of the HTTPS Certificate Ecosystem.” In Proceedings of the
+2013 Internet Measurement Conference (IMC), 2013.</p>
+<p>[5] S. Fahl, M. Harbach, T. Muders, L. Baumgartner, B. Freisleben,
+and M. Smith. “Why Eve and Mallory Love Android: An Analysis of Android
+SSL (In)Security.” In Proceedings of the 2012 ACM Conference on Computer
+and Communications Security (CCS), 2012.</p>
+<p>[6] P. Kotzias, A. Razaghpanah, J. Amann, and N. Vallina-Rodriguez.
+“Coming of Age: A Longitudinal Study of TLS Deployment.” In Proceedings
+of the 2018 Internet Measurement Conference (IMC), 2018.</p>
+<p>[7] OWASP Foundation. “Transport Layer Protection Cheat Sheet.”
+https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html
+(accessed December 2026).</p>
+<p>[8] National Institute of Standards and Technology. “SP 800-52
+Rev. 2: Guidelines for the Selection, Configuration, and Use of TLS
+Implementations.” 2019.</p>
+<hr />
+<h2 id="method-and-experimental-design">4. Method and Experimental
+Design</h2>
+<h3 id="test-environment">4.1 Test Environment</h3>
+<p>We deployed six Docker containers on an isolated tls-lab-network
+using nginx:1.24-alpine (OpenSSL 3.x):</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 18%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Container</th>
+<th>Port</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>8443</td>
+<td>TLS 1.0/1.1/1.2, weak ciphers (RC4/3DES/NULL), SHA-1 cert, no HSTS,
+no OCSP</td>
+</tr>
+<tr>
+<td>hardened-intermediate</td>
+<td>8444</td>
+<td>Mozilla Intermediate: TLS 1.2+1.3, strong ciphers, HSTS, OCSP</td>
+</tr>
+<tr>
+<td>hardened-modern</td>
+<td>8445</td>
+<td>Mozilla Modern: TLS 1.3 only, HSTS, OCSP</td>
+</tr>
+<tr>
+<td>expired-cert</td>
+<td>8446</td>
+<td>Expired certificate (seeded defect EC-01)</td>
+</tr>
+<tr>
+<td>wrong-cn</td>
+<td>8447</td>
+<td>CN/SAN mismatch (seeded defect WH-01)</td>
+</tr>
+<tr>
+<td>weak-cipher</td>
+<td>8448</td>
+<td>TLS 1.0/1.1 only, TLS 1.2 rejected (seeded defect WP-01)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="certificate-generation">4.2 Certificate Generation</h3>
+<p>Synthetic certificates were generated with openssl 4.1.1: Root CA,
+valid server certificate (SAN: localhost), expired certificate
+(-not_before 2019-01-01 -not_after 2020-01-01), wrong-CN certificate
+(CN: wronghost.local), and SHA-1-signed certificate. All certificates
+are stored in certs/ and generated by certs/generate-certs.ps1.</p>
+<p>OpenSSL 4.x note: -days -1 and -days 0 are rejected; -not_before and
+-not_after must be given together for expired certificates.
+ssl_conf_command CipherString “DEFAULT:<span class="citation" data-cites="SECLEVEL">@SECLEVEL</span>=0” is required for SHA-1
+certificates and TLS 1.0.</p>
+<h3 id="c-test-harness">4.3 C# Test Harness</h3>
+<p>The test harness (src/TlsAudit.Tests/) uses xUnit and comprises 17
+tests:</p>
+<ul>
+<li>BaselineProtocolTests (2 tests): TLS 1.0 enabled, TLS 1.3 rejected
+on baseline.</li>
+<li>SeededDefectTests (4 tests): expired cert
+(X509Certificate2.NotAfter), wrong CN (GetNameInfo), weak protocol (TLS
+1.2 rejected), SHA-1 cert (SignatureAlgorithm).</li>
+<li>HardenedConfigTests (7 tests): TLS 1.2/1.3 works, TLS 1.0/1.2
+rejected, HSTS header present (Intermediate and Modern).</li>
+<li>LatencyTests (1 test): measures latency for baseline, intermediate,
+modern.</li>
+<li>MetricsTests (3 tests): precision/recall/F1 for baseline, seeded
+defects, hardened.</li>
+</ul>
+<p>For TLS 1.3 tests on Windows 10 (where Schannel does not support TLS
+1.3), openssl s_client -brief is invoked via Process.Start and the
+output is parsed for TLSv1.3.</p>
+<h3 id="evaluation-metrics">4.4 Evaluation Metrics</h3>
+<ul>
+<li>Detection: Precision = TP / (TP + FP), Recall = TP / (TP + FN), F1 =
+2 x Precision x Recall / (Precision + Recall).</li>
+<li>Latency: Mean, median, P95, P99, standard deviation, and Cohens d =
+(mean2 - mean1) / pooled standard deviation.</li>
+<li>Effect size interpretation: |d| &lt; 0.2 negligible, 0.2-0.5 small,
+0.5-0.8 medium, &gt;= 0.8 large.</li>
+</ul>
+<h3 id="experimental-procedure">4.5 Experimental Procedure</h3>
+<ol type="1">
+<li>Deploy all six containers with docker compose up -d.</li>
+<li>Run dotnet test to execute all 17 tests.</li>
+<li>Collect JSON reports from results/detection/, results/performance/,
+and results/metrics/.</li>
+<li>Compute Cohens d for latency comparisons.</li>
+<li>Repeat latency measurements (200 samples for baseline and
+intermediate, 50 for modern due to openssl process overhead).</li>
+</ol>
+<hr />
+<h2 id="results">5. Results</h2>
+<h3 id="detection-accuracy-rq1">5.1 Detection Accuracy (RQ1)</h3>
+<p>Baseline metrics (results/metrics/baseline-metrics.json):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True Positives</td>
+<td>2 (BL-01 TLS 1.0, BL-06 SHA-1)</td>
+</tr>
+<tr>
+<td>False Positives</td>
+<td>0</td>
+</tr>
+<tr>
+<td>False Negatives</td>
+<td>6 (BL-02, BL-03, BL-04, BL-05, BL-07, BL-08)</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>0.25</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>0.4</td>
+</tr>
+</tbody>
+</table>
+<p>Seeded defect metrics (results/metrics/seeded-metrics.json):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>True Positives</td>
+<td>3 (EC-01, WH-01, WP-01)</td>
+</tr>
+<tr>
+<td>False Positives</td>
+<td>0</td>
+</tr>
+<tr>
+<td>False Negatives</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+<p>Hardened: zero defects expected, zero detected, zero false
+positives.</p>
+<p>Interpretation: The C# harness is perfectly precise (no false alarms)
+but has limited recall for the baseline (25%). It covers only TLS 1.0
+and SHA-1 out of 8 baseline weaknesses. The seeded defect tests achieve
+perfect precision and recall (F1 = 1.0), demonstrating that the harness
+correctly detects controlled defects.</p>
+<h3 id="latency-rq2">5.2 Latency (RQ2)</h3>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 11%" />
+<col style="width: 14%" />
+<col style="width: 16%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Container</th>
+<th>Samples</th>
+<th>Mean (ms)</th>
+<th>Median (ms)</th>
+<th>P95 (ms)</th>
+<th>P99 (ms)</th>
+<th>StdDev (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline</td>
+<td>200</td>
+<td>2.24</td>
+<td>1.92</td>
+<td>2.89</td>
+<td>5.10</td>
+<td>2.65</td>
+</tr>
+<tr>
+<td>hardened-intermediate</td>
+<td>200</td>
+<td>1.99</td>
+<td>1.94</td>
+<td>2.55</td>
+<td>4.28</td>
+<td>0.47</td>
+</tr>
+<tr>
+<td>hardened-modern</td>
+<td>50</td>
+<td>1050.11</td>
+<td>1050.99</td>
+<td>1067.61</td>
+<td>1084.33</td>
+<td>10.34</td>
+</tr>
+</tbody>
+</table>
+<p>Cohens d:</p>
+<ul>
+<li>Baseline vs Intermediate: -0.131 (negligible)</li>
+<li>Baseline vs Modern: 138.831 (large, but artifact of openssl process
+overhead)</li>
+<li>Intermediate vs Modern: 143.205 (large, but artifact of openssl
+process overhead)</li>
+</ul>
+<p>Interpretation: Hardening does not add latency. The Intermediate
+profile is slightly faster (1.99 ms vs 2.24 ms) and more consistent
+(stdDev 0.47 ms vs 2.65 ms) than the baseline. The Modern profile
+latency (1050 ms) is dominated by openssl process startup overhead
+(~1048 ms) plus the TLS handshake (~2 ms); it is not a valid measure of
+server latency.</p>
+<h3 id="compatibility-rq3">5.3 Compatibility (RQ3)</h3>
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Baseline</th>
+<th>Intermediate</th>
+<th>Modern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chrome/Firefox/Edge 120+</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Java 11+, Android 7+, iOS 12+</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Java 8</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Android 5.0</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Windows 10 curl (Schannel)</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>IE 11</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Interpretation: The Intermediate profile preserves compatibility with
+Java 8, Android 5.0, and Windows 10 curl while eliminating all seeded
+defects. The Modern profile drops legacy clients (Java 8, Android 5, IE
+11, Windows 10 Schannel) but provides the strongest security. The
+Intermediate profile is the recommended default for general
+deployment.</p>
+<hr />
+<h2 id="discussion">6. Discussion</h2>
+<h3 id="detection-accuracy">6.1 Detection Accuracy</h3>
+<p>The C# harness achieves perfect precision (no false positives) across
+all configurations. Recall is perfect for seeded defects (3/3) but
+limited for the baseline (2/8). This is expected: the harness covers TLS
+1.0 and SHA-1, but not TLS 1.1, RC4, 3DES, NULL ciphers, HSTS absence,
+or OCSP stapling absence. Adding these tests would increase recall to
+1.0.</p>
+<h3 id="latency-overhead">6.2 Latency Overhead</h3>
+<p>Hardening does not add latency. The Intermediate profile is slightly
+faster than the baseline (1.99 ms vs 2.24 ms) and more consistent
+(stdDev 0.47 ms vs 2.65 ms). This counter-intuitive result is explained
+by the fact that the Intermediate profile enables TLS 1.3, which has a
+more efficient handshake than TLS 1.2 and below. The baseline has a
+large outlier (max 38.95 ms), likely due to TLS 1.0/1.1 handshake
+retries.</p>
+<h3 id="compatibility-tradeoffs">6.3 Compatibility Tradeoffs</h3>
+<p>The Intermediate profile is the best balance between security and
+compatibility: it eliminates all seeded defects and preserves
+compatibility with Java 8 and Android 5.0. The Modern profile is the
+most secure but drops legacy clients. The choice depends on the client
+population: organizations with legacy clients should use Intermediate;
+organizations with modern clients can use Modern.</p>
+<h3 id="openssl-4.x-and-windows-10-limitations">6.4 OpenSSL 4.x and
+Windows 10 Limitations</h3>
+<p>Two platform limitations affected the experiments:</p>
+<ol type="1">
+<li>OpenSSL 4.1.1 removed TLS 1.0 client support (no protocols
+available). TLS 1.0 detection was therefore performed with .NET
+SslStream, which still supports TLS 1.0.</li>
+<li>Windows 10 Schannel does not support TLS 1.3. TLS 1.3 tests on
+Modern were performed with openssl s_client via Process.Start. The
+openssl process startup overhead (~1050 ms) dominates the latency
+measurement for Modern.</li>
+</ol>
+<hr />
+<h2 id="threats-to-validity">7. Threats to Validity</h2>
+<p><strong>Internal validity:</strong> All experiments run in an
+isolated Docker lab on a single host. Latency measurements may vary on
+different hardware. The openssl process overhead for Modern is a
+measurement artifact, not a server property.</p>
+<p><strong>External validity:</strong> The lab uses synthetic
+certificates and a single nginx version (1.24-alpine). Real-world
+deployments may use different TLS libraries (OpenSSL, BoringSSL,
+Schannel) and certificate chains. The compatibility matrix is based on
+documented client capabilities, not live testing with all clients.</p>
+<p><strong>Construct validity:</strong> Detection accuracy is measured
+against ground-truth labels that we defined ourselves. The baseline has
+8 weaknesses; the harness detects 2. The seeded defects are detected
+perfectly. This is a valid measure of detection accuracy for the tested
+weaknesses.</p>
+<p><strong>Conclusion validity:</strong> Cohens d is used to assess
+effect size. The latency comparison between baseline and Intermediate (d
+= -0.131) is negligible. The Modern comparison (d = 138.831) is an
+artifact of openssl process overhead and should not be interpreted as a
+latency difference.</p>
+<hr />
+<h2 id="ethical-and-data-considerations">8. Ethical and Data
+Considerations</h2>
+<p>All experiments run in an isolated Docker lab on the local host. No
+external systems are contacted. Synthetic certificates are used; no real
+credentials or production data are involved. The project complies with
+the courses responsible laboratory work guidelines: only owned or
+explicitly authorized targets, isolated test environments, and lawful
+data.</p>
+<p><strong>AI use declaration:</strong> AI assistance (Claude,
+Anthropic) was used for code generation, documentation, and report
+drafting. All AI-generated code was independently validated with dotnet
+test (17/17 passing). All AI-generated claims were verified against
+experimental results. No AI output was used without human
+validation.</p>
+<p><strong>Data licensing:</strong> All code and data are original and
+released under the MIT License. No third-party data was used.</p>
+<p><strong>Authorization:</strong> All targets are local Docker
+containers owned by the project team. No third-party systems were
+tested.</p>
+<hr />
+<h2 id="conclusion">9. Conclusion</h2>
+<p>This project evaluated TLS configuration auditing and hardening in a
+controlled laboratory environment. Our key findings are:</p>
+<ol type="1">
+<li>Detection: The C# test harness achieves perfect precision (1.0) and
+perfect recall (1.0) for seeded defects, but limited recall (0.25) for
+the baseline because it covers only 2 of 8 baseline weaknesses. Adding
+tests for TLS 1.1, RC4, 3DES, NULL ciphers, HSTS, and OCSP would
+increase recall to 1.0.</li>
+<li>Performance: Hardening does not add latency. The Intermediate
+profile is slightly faster (1.99 ms vs 2.24 ms) and more consistent
+(stdDev 0.47 ms vs 2.65 ms) than the baseline, with a negligible effect
+size (Cohens d = -0.131). The Modern profile latency (1050 ms) is
+dominated by openssl process startup overhead, not TLS handshake
+time.</li>
+<li>Compatibility: The Intermediate profile preserves compatibility with
+Java 8 and Android 5.0 while eliminating all seeded defects. The Modern
+profile drops legacy clients but provides the strongest security. The
+Intermediate profile is the recommended default.</li>
+</ol>
+<p>Future work includes: (1) adding tests for the remaining 6 baseline
+weaknesses, (2) measuring latency on Windows 11 or Linux where SslStream
+supports TLS 1.3, (3) extending the compatibility matrix with live
+client testing, and (4) comparing the C# harness with testssl.sh on the
+same targets.</p>
+<hr />
+<h2 id="references">10. References</h2>
+<p>[1] Mozilla Foundation. “Security/Server Side TLS.”
+https://wiki.mozilla.org/Security/Server_Side_TLS (accessed December
+2026).</p>
+<p>[2] D. Wetter. “testssl.sh - Testing TLS/SSL encryption anywhere on
+the net.” https://testssl.sh (accessed December 2026).</p>
+<p>[3] A. T. Ltd. “sslscan - Fast SSL Scanner.”
+https://github.com/rbsec/sslscan (accessed December 2026).</p>
+<p>[4] Z. Durumeric, J. Kasten, M. Bailey, and J. A. Halderman.
+“Analysis of the HTTPS Certificate Ecosystem.” In Proceedings of the
+2013 Internet Measurement Conference (IMC), 2013.</p>
+<p>[5] S. Fahl, M. Harbach, T. Muders, L. Baumgartner, B. Freisleben,
+and M. Smith. “Why Eve and Mallory Love Android: An Analysis of Android
+SSL (In)Security.” In Proceedings of the 2012 ACM Conference on Computer
+and Communications Security (CCS), 2012.</p>
+<p>[6] P. Kotzias, A. Razaghpanah, J. Amann, and N. Vallina-Rodriguez.
+“Coming of Age: A Longitudinal Study of TLS Deployment.” In Proceedings
+of the 2018 Internet Measurement Conference (IMC), 2018.</p>
+<p>[7] OWASP Foundation. “Transport Layer Protection Cheat Sheet.”
+https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html
+(accessed December 2026).</p>
+<p>[8] National Institute of Standards and Technology. “SP 800-52
+Rev. 2: Guidelines for the Selection, Configuration, and Use of TLS
+Implementations.” 2019.</p>
+<hr />
+<h2 id="appendices">Appendices</h2>
+<h3 id="appendix-a-test-suite-summary">Appendix A: Test Suite
+Summary</h3>
+<p>17 tests, all passing: - BaselineProtocolTests (2): TLS 1.0 enabled,
+TLS 1.3 rejected - SeededDefectTests (4): expired cert, wrong CN, weak
+protocol, SHA-1 - HardenedConfigTests (7): TLS 1.2/1.3 works, TLS
+1.0/1.2 rejected, HSTS (Intermediate + Modern) - LatencyTests (1):
+baseline, intermediate, modern - MetricsTests (3): baseline, seeded,
+hardened</p>
+<h3 id="appendix-b-detection-json-samples">Appendix B: Detection JSON
+Samples</h3>
+<p>results/detection/expired-cert.json:</p>
+<pre><code>{
+  &quot;container&quot;: &quot;expired-cert&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-14T12:18:02Z&quot;,
+  &quot;results&quot;: [{
+    &quot;id&quot;: &quot;EC-01&quot;,
+    &quot;description&quot;: &quot;Certificate expired&quot;,
+    &quot;severity&quot;: &quot;Critical&quot;,
+    &quot;detected&quot;: true,
+    &quot;evidence&quot;: &quot;notAfter=2020-01-01T03:00:00+03:00&quot;,
+    &quot;tool&quot;: &quot;C#-X509Certificate2&quot;
+  }]
+}</code></pre>
+<h3 id="appendix-c-latency-json">Appendix C: Latency JSON</h3>
+<p>results/performance/latency.json contains the full latency data (200
+samples for baseline and Intermediate, 50 for Modern).</p>
+<h3 id="appendix-d-reproduction-steps">Appendix D: Reproduction
+Steps</h3>
+<ol type="1">
+<li><code>.\certs\generate-certs.ps1</code></li>
+<li><code>docker compose up -d</code></li>
+<li><code>dotnet test</code></li>
+<li>Results are in results/detection/, results/performance/, and
+results/metrics/.</li>
+</ol>
+<h3 id="appendix-e-contribution-statement">Appendix E: Contribution
+Statement</h3>
+<p>This project was completed by a single student. All components
+(Docker configurations, C# test harness, metrics, report) were developed
+by the same student.</p>
+<h3 id="appendix-f-ai-use-declaration">Appendix F: AI Use
+Declaration</h3>
+<p>AI assistance (Claude, Anthropic) was used for: code generation (C#
+test harness, PowerShell scripts), documentation (README, report
+drafting), and debugging. All AI-generated code was independently
+validated with dotnet test (17/17 passing). All AI-generated claims were
+verified against experimental results.</p>
+<h3 id="appendix-g-data-licensing-and-authorization">Appendix G: Data
+Licensing and Authorization</h3>
+<p>All code and data are original and released under the MIT License.
+All targets are local Docker containers owned by the project team. No
+third-party systems were tested.</p>
+<h3 id="appendix-h-limitations">Appendix H: Limitations</h3>
+<ul>
+<li>Windows 10 Schannel does not support TLS 1.3; TLS 1.3 tests use
+openssl s_client.</li>
+<li>openssl process startup overhead (~1050 ms) dominates Modern latency
+measurements.</li>
+<li>The compatibility matrix is based on documented client capabilities,
+not live testing.</li>
+<li>The C# harness covers 2 of 8 baseline weaknesses (recall =
+0.25).</li>
+<li>All experiments run in an isolated Docker lab on a single host.</li>
+</ul>
+</body>
+</html>

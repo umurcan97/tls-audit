@@ -48,12 +48,13 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
 | hardened-intermediate | 8444 | Mozilla Intermediate | TLS 1.2+1.3, strong ciphers, HSTS, OCSP |
 | hardened-modern | 8445 | Mozilla Modern | TLS 1.3 only, HSTS, OCSP |
 
-## Test Suite (14 tests)
+## Test Suite (17 tests)
 
 - BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
 - SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1)
 - HardenedConfigTests: 7 tests (TLS 1.2/1.3, HSTS, TLS 1.0/1.2 rejection)
 - LatencyTests: 1 test (baseline, intermediate, modern)
+- MetricsTests: 3 tests (baseline, seeded, hardened)
 
 ## Faz 5 - Latency Measurement
 
@@ -72,6 +73,31 @@ Key finding: Hardening does NOT add latency. Intermediate is slightly faster
 and more consistent than baseline. Modern measurements are dominated by
 openssl process startup overhead (~1050 ms), not actual TLS handshake time.
 
+## Faz 6 - Metrics (Precision/Recall/F1)
+
+### Baseline
+| Metric | Value |
+|--------|-------|
+| True Positives | 2 (BL-01 TLS 1.0, BL-06 SHA-1) |
+| False Positives | 0 |
+| False Negatives | 6 (BL-02, BL-03, BL-04, BL-05, BL-07, BL-08) |
+| Precision | 1.0 |
+| Recall | 0.25 |
+| F1 | 0.4 |
+
+### Seeded Defects
+| Metric | Value |
+|--------|-------|
+| True Positives | 3 (EC-01, WH-01, WP-01) |
+| False Positives | 0 |
+| False Negatives | 0 |
+| Precision | 1.0 |
+| Recall | 1.0 |
+| F1 | 1.0 |
+
+### Hardened
+- Zero defects expected, zero detected, zero false positives
+
 ## Detection Results
 
 JSON reports are written to results/detection/:
@@ -84,6 +110,12 @@ JSON reports are written to results/detection/:
 
 Results are in results/performance/latency.json
 Metrics: mean, median, stdDev, min, max, P95, P99
+
+## Metrics Results
+
+Results are in results/metrics/:
+- baseline-metrics.json
+- seeded-metrics.json
 
 ## Proje Yapisi
 
@@ -100,5 +132,6 @@ Metrics: mean, median, stdDev, min, max, P95, P99
       docs/ground-truth.md
       results/detection/
       results/performance/
+      results/metrics/
       docker-compose.yml
       README.md
