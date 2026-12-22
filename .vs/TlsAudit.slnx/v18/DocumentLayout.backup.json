@@ -1,7 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\Umur\\Downloads\\Final\\tls-audit\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{30FC6EE8-428F-C047-0438-B97665E6CE04}|src\\TlsAudit.Tests\\TlsAudit.Tests.csproj|c:\\users\\umur\\downloads\\final\\tls-audit\\src\\tlsaudit.tests\\hardenedconfigtests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{30FC6EE8-428F-C047-0438-B97665E6CE04}|src\\TlsAudit.Tests\\TlsAudit.Tests.csproj|solutionrelative:src\\tlsaudit.tests\\hardenedconfigtests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,11 +14,21 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{c6f34f0d-7ae5-4f3a-be61-fe0c21ae9eb8}"
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "HardenedConfigTests.cs",
+              "DocumentMoniker": "C:\\Users\\Umur\\Downloads\\Final\\tls-audit\\src\\TlsAudit.Tests\\HardenedConfigTests.cs",
+              "RelativeDocumentMoniker": "src\\TlsAudit.Tests\\HardenedConfigTests.cs",
+              "ToolTip": "C:\\Users\\Umur\\Downloads\\Final\\tls-audit\\src\\TlsAudit.Tests\\HardenedConfigTests.cs",
+              "RelativeToolTip": "src\\TlsAudit.Tests\\HardenedConfigTests.cs",
+              "ViewState": "AgIAAGoAAAAAAAAAAAAQwHcAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T12:28:36.659Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }
