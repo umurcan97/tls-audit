@@ -424,37 +424,52 @@ public static class TlsProfileCollector
             sw.Stop();
 
             info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
-
-            var lines = response.Split(new[] { "\r\n" }, System.StringSplitOptions.RemoveEmptyEntries);
-            if (lines.Length > 0)
-            {
-                info.StatusLine = lines[0].Trim();
-                var parts = info.StatusLine.Split(' ');
-                if (parts.Length >= 2 && int.TryParse(parts[1], out var code))
-                    info.StatusCode = code;
-            }
-
-            foreach (var line in lines)
-            {
-                if (line.StartsWith("Server:", System.StringComparison.OrdinalIgnoreCase))
-                    info.Server = line.Substring("Server:".Length).Trim();
-                if (line.StartsWith("Strict-Transport-Security:", System.StringComparison.OrdinalIgnoreCase))
-                {
-                    info.HstsPresent = true;
-                    info.HstsValue = line.Substring("Strict-Transport-Security:".Length).Trim();
-                }
-            }
+            ParseHttpResponse(response, info);
         }
-        catch (System.Exception ex)
+        catch
         {
-            sw.Stop();
-            info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
-            info.Error = ex.GetType().Name + ": " + ex.Message;
+            // SslStream ile baglanamadi (orn. Modern = TLS 1.3, Windows 10 Schannel desteklemez)
+            // openssl fallback dene
+            try
+            {
+                var output = RunOpenSsl(host, port, "tls1_3");
+                sw.Stop();
+                info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+                ParseHttpResponse(output, info);
+            }
+            catch (System.Exception ex)
+            {
+                sw.Stop();
+                info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+                info.Error = ex.GetType().Name + ": " + ex.Message;
+            }
         }
 
         return info;
     }
 
+    private static void ParseHttpResponse(string response, HttpInfo info)
+    {
+        var lines = response.Split(new[] { "\r\n", "\n" }, System.StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length > 0)
+        {
+            info.StatusLine = lines[0].Trim();
+            var parts = info.StatusLine.Split(' ');
+            if (parts.Length >= 2 && int.TryParse(parts[1], out var code))
+                info.StatusCode = code;
+        }
+
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("Server:", System.StringComparison.OrdinalIgnoreCase))
+                info.Server = line.Substring("Server:".Length).Trim();
+            if (line.StartsWith("Strict-Transport-Security:", System.StringComparison.OrdinalIgnoreCase))
+            {
+                info.HstsPresent = true;
+                info.HstsValue = line.Substring("Strict-Transport-Security:".Length).Trim();
+            }
+        }
+    }
     private static OcspInfo CollectOcsp(string host, int port)
     {
         var info = new OcspInfo();
@@ -558,3 +573,4 @@ public static class TlsProfileCollector
         }
     }
 }
+
