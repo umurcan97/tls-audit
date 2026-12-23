@@ -1,4 +1,4 @@
-# TLS Configuration Auditing and Hardening: A Controlled Laboratory Evaluation
+﻿# TLS Configuration Auditing and Hardening: A Controlled Laboratory Evaluation
 
 **Course:** CYS5021 Cybersecurity
 **Project:** Topic 10 - TLS Configuration Auditing and Hardening
@@ -95,7 +95,7 @@ OpenSSL 4.x note: -days -1 and -days 0 are rejected; -not_before and -not_after 
 
 ### 4.3 C# Test Harness
 
-The test harness (src/TlsAudit.Tests/) uses xUnit and comprises 29 tests:
+The test harness (src/TlsAudit.Tests/) uses xUnit and comprises 35 tests:
 
 - BaselineProtocolTests (2 tests): TLS 1.0 enabled, TLS 1.3 rejected on baseline.
 - BaselineExtendedTests (6 tests): TLS 1.1 enabled, RC4 cipher, 3DES cipher, NULL cipher (skipped - OpenSSL 4.x), HSTS missing, OCSP stapling missing.
@@ -103,7 +103,7 @@ The test harness (src/TlsAudit.Tests/) uses xUnit and comprises 29 tests:
 - HardenedConfigTests (7 tests): TLS 1.2/1.3 works, TLS 1.0/1.2 rejected, HSTS header present (Intermediate and Modern).
 - LatencyTests (1 test): measures latency for baseline, intermediate, modern.
 - MetricsTests (3 tests): precision/recall/F1 for baseline (7 live weaknesses), seeded defects, hardened.
-- TlsProfileTests (6 tests): full TLS profile per container, written to results/profiles/{container}.json.
+- TlsProfileTests (12 tests): 6 Collect_And_Write_Profile (full TLS profile per container -> JSON) + 6 Profile_Expectations (baseline, hardened-intermediate, hardened-modern, expired-cert, wrong-cn, weak-cipher).
 
 For TLS 1.3 tests on Windows 10 (where Schannel does not support TLS 1.3), openssl s_client -brief is invoked via Process.Start and the output is parsed for TLSv1.3. For weak cipher attempts (RC4, 3DES, NULL), openssl s_client -cipher is used because Windows Schannel CipherSuitesPolicy is not supported on Windows.
 
@@ -116,7 +116,7 @@ For TLS 1.3 tests on Windows 10 (where Schannel does not support TLS 1.3), opens
 ### 4.5 Experimental Procedure
 
 1. Deploy all six containers with docker compose up -d.
-2. Run dotnet test to execute all 29 tests.
+2. Run dotnet test to execute all 35 tests.
 3. Collect JSON reports from results/detection/, results/performance/, results/metrics/, and results/profiles/.
 4. Compute Cohen's d for latency comparisons.
 5. Repeat latency measurements: 200 samples for baseline and intermediate (SslStream), 50 samples for modern (openssl via Process.Start). The lower sample count for modern is necessary because each openssl invocation spawns a new process (~1050 ms overhead), making 200 samples impractical. This methodological difference is documented in Section 7 (Threats to Validity).
@@ -250,7 +250,7 @@ Unlike prior work, we provide a reproducible, ground-truth-labeled benchmark wit
 
 All experiments run in an isolated Docker lab on the local host. No external systems are contacted. Synthetic certificates are used; no real credentials or production data are involved. The project complies with the course's responsible laboratory work guidelines: only owned or explicitly authorized targets, isolated test environments, and lawful data.
 
-**AI use declaration:** AI assistance (Claude, Anthropic) was used for code generation, documentation, and report drafting. All AI-generated code was independently validated with dotnet test (29 tests, 28 pass, 1 skip). All AI-generated claims were verified against experimental results. No AI output was used without human validation.
+**AI use declaration:** AI assistance (Claude, Anthropic) was used for code generation, documentation, and report drafting. All AI-generated code was independently validated with dotnet test (35 tests, 34 pass, 1 skip). All AI-generated claims were verified against experimental results. No AI output was used without human validation.
 
 **Data licensing:** All code and data are original and released under the MIT License. No third-party data was used.
 
@@ -298,14 +298,14 @@ Future work includes: (1) extending NULL cipher tests on Linux (OpenSSL 4.x Wind
 
 ### Appendix A: Test Suite Summary
 
-29 tests (28 pass, 1 skip):
+35 tests (34 pass, 1 skip):
 - BaselineProtocolTests (2): TLS 1.0 enabled, TLS 1.3 rejected
 - BaselineExtendedTests (6): TLS 1.1, RC4, 3DES, NULL (skip), HSTS, OCSP
 - SeededDefectTests (4): expired cert, wrong CN, weak protocol, SHA-1 (file-level)
 - HardenedConfigTests (7): TLS 1.2/1.3 works, TLS 1.0/1.2 rejected, HSTS (Intermediate + Modern)
 - LatencyTests (1): baseline, intermediate, modern
 - MetricsTests (3): baseline (7 live weaknesses), seeded, hardened
-- TlsProfileTests (6): full TLS profile per container -> results/profiles/*.json
+- TlsProfileTests (12): 6 Collect_And_Write_Profile + 6 Profile_Expectations
 
 ### Appendix B: Detection JSON Samples
 
@@ -345,7 +345,7 @@ Both students can explain any part of the project during the presentation and Q&
 
 ### Appendix F: AI Use Declaration
 
-AI assistance (Claude, Anthropic) was used for: code generation (C# test harness, PowerShell scripts), documentation (README, report drafting), and debugging. All AI-generated code was independently validated with dotnet test (29 tests, 28 pass, 1 skip). All AI-generated claims were verified against experimental results.
+AI assistance (Claude, Anthropic) was used for: code generation (C# test harness, PowerShell scripts), documentation (README, report drafting), and debugging. All AI-generated code was independently validated with dotnet test (35 tests, 34 pass, 1 skip). All AI-generated claims were verified against experimental results.
 
 ### Appendix G: Data Licensing and Authorization
 
@@ -364,3 +364,4 @@ All code and data are original and released under the MIT License. All targets a
 ### Appendix I: TLS Profile JSON Schema
 
 Each results/profiles/{container}.json contains: container, port, timestamp, endpoint {host, resolvedIp, resolvedFamily}, tcp {connected, connectTimeMs, localPort, remotePort, error}, tls {negotiatedProtocol, negotiatedCipher, handshakeTimeMs, isEncrypted, isSigned, isMutuallyAuthenticated, success, error}, protocols {tls10, tls11, tls12, tls13 each with supported, handshakeTimeMs, error, method}, ciphers {negotiatedWithDefault, weakAccepted, weakRejected, weakAttempts}, certificate {subject, issuer, serialNumber, thumbprint, notBefore, notAfter, isExpired, signatureAlgorithm, isSha1, keyAlgorithm, keySizeBits, san, commonName, hostnameMatches, chainErrors, chain}, http {statusCode, statusLine, server, hstsPresent, hstsValue, responseTimeMs, error}, ocsp {staplingPresent, responseStatus, error}, defects, summary.
+

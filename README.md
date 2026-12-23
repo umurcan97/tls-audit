@@ -1,4 +1,4 @@
-# TLS Audit & Hardening
+﻿# TLS Audit & Hardening
 
 **Authors:** Umur Can, Ozge Olgac
 
@@ -18,7 +18,7 @@ Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme, sertlestirme ve tam
 
     dotnet test
 
-Toplam 29 test: 28 pass, 1 skip (NULL cipher - OpenSSL 4.x desteklemiyor).
+Toplam 35 test: 34 pass, 1 skip (NULL cipher - OpenSSL 4.x desteklemiyor).
 
 ## Baseline Hedef
 https://localhost:8443 - kasten zayif TLS yapilandirmasi
@@ -58,7 +58,7 @@ canli baseline valid-cert.pem (SHA-256) kullanir.
 | hardened-intermediate | 8444 | Mozilla Intermediate | TLS 1.2+1.3, strong ciphers, HSTS, OCSP |
 | hardened-modern | 8445 | Mozilla Modern | TLS 1.3 only, HSTS, OCSP |
 
-## Test Suite (29 tests)
+## Test Suite (35 tests)
 
 - BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
 - BaselineExtendedTests: 6 tests (TLS 1.1, RC4, 3DES, NULL[skip], HSTS, OCSP)
@@ -66,7 +66,7 @@ canli baseline valid-cert.pem (SHA-256) kullanir.
 - HardenedConfigTests: 7 tests (TLS 1.2/1.3, HSTS, TLS 1.0/1.2 rejection)
 - LatencyTests: 1 test (baseline, intermediate, modern)
 - MetricsTests: 3 tests (baseline 7/7, seeded 3/3, hardened 0/0)
-- TlsProfileTests: 6 tests (full TLS profile per container -> JSON)
+- TlsProfileTests: 12 tests (6 Collect_And_Write_Profile + 6 Profile_Expectations)
 
 ## Faz 5 - Latency Measurement
 
@@ -180,3 +180,4 @@ Full TLS profiles are in results/profiles/:
       slides/
       docker-compose.yml
       README.md
+
