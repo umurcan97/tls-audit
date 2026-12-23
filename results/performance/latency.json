@@ -1,0 +1,38 @@
+[
+  {
+    "Container": "baseline",
+    "Port": 8443,
+    "Samples": 200,
+    "MeanMs": 4.17,
+    "MedianMs": 3.64,
+    "StdDevMs": 4.42,
+    "MinMs": 2.55,
+    "MaxMs": 65.21,
+    "P95Ms": 5.37,
+    "P99Ms": 8.65
+  },
+  {
+    "Container": "hardened-intermediate",
+    "Port": 8444,
+    "Samples": 200,
+    "MeanMs": 2.64,
+    "MedianMs": 2.49,
+    "StdDevMs": 0.48,
+    "MinMs": 2.09,
+    "MaxMs": 5.69,
+    "P95Ms": 3.64,
+    "P99Ms": 4.12
+  },
+  {
+    "Container": "hardened-modern",
+    "Port": 8445,
+    "Samples": 50,
+    "MeanMs": 1052.98,
+    "MedianMs": 1051.69,
+    "StdDevMs": 8.17,
+    "MinMs": 1036.24,
+    "MaxMs": 1077.35,
+    "P95Ms": 1069.52,
+    "P99Ms": 1077.35
+  }
+]

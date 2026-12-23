@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="512369dd-17c6-4fb2-8767-972a221ae84e" name="Umur@DESKTOP-FJN63QD 2026-12-14 15:30:12" runUser="DESKTOP-FJN63QD\Umur" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-14T15:30:12.3210120+03:00" queuing="2026-12-14T15:30:12.3210122+03:00" start="2026-12-14T15:30:10.7864787+03:00" finish="2026-12-14T15:30:14.4404835+03:00" />
+  <TestSettings name="default" id="b5c58979-88f4-422e-9bc8-4b12b85c577a">
+    <Deployment runDeploymentRoot="Umur_DESKTOP-FJN63QD_2026-12-14_15_30_12" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3ac81936-4de6-4a5a-a1bb-22bf3a07c444" testId="911c8e4e-97b3-40b0-78d2-2da63233ca76" testName="TlsAudit.Tests.BaselineProtocolTests.TLS1_0_IsEnabled_Baseline" computerName="DESKTOP-FJN63QD" duration="00:00:00.0233403" startTime="2026-12-14T15:30:11.2425459+03:00" endTime="2026-12-14T15:30:11.2561668+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3ac81936-4de6-4a5a-a1bb-22bf3a07c444" />
+    <UnitTestResult executionId="eb4b0d81-b786-450c-8e27-a1bf5f2029be" testId="f316c624-3c36-3e10-adbb-44ecf2052223" testName="TlsAudit.Tests.SeededDefectTests.Sha1Certificate_IsDetected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0091505" startTime="2026-12-14T15:30:11.2835146+03:00" endTime="2026-12-14T15:30:11.2925113+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eb4b0d81-b786-450c-8e27-a1bf5f2029be" />
+    <UnitTestResult executionId="640bd116-d417-4174-bfbb-c694efc55fd5" testId="4c21e93d-b758-aaf2-60c1-2ac306ee3b9f" testName="TlsAudit.Tests.HardenedConfigTests.Modern_TLS13_Works" computerName="DESKTOP-FJN63QD" duration="00:00:01.0474638" startTime="2026-12-14T15:30:11.2438280+03:00" endTime="2026-12-14T15:30:12.2865831+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="640bd116-d417-4174-bfbb-c694efc55fd5" />
+    <UnitTestResult executionId="7f7fc54c-740a-4d31-8adf-706fdc731cb8" testId="f0e0c4f8-fe42-07b8-42c1-2fc8937b48de" testName="TlsAudit.Tests.SeededDefectTests.WeakProtocol_IsDetected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0050248" startTime="2026-12-14T15:30:11.2928239+03:00" endTime="2026-12-14T15:30:11.2976344+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f7fc54c-740a-4d31-8adf-706fdc731cb8" />
+    <UnitTestResult executionId="4f677331-d29e-44cf-a2af-c851a589e115" testId="c23b69ff-1fd0-ac1d-f225-055db90adbb1" testName="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS13_Works" computerName="DESKTOP-FJN63QD" duration="00:00:01.0594130" startTime="2026-12-14T15:30:12.3063259+03:00" endTime="2026-12-14T15:30:13.3461198+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4f677331-d29e-44cf-a2af-c851a589e115" />
+    <UnitTestResult executionId="20a2223c-5eae-4037-8919-68697547a4a5" testId="83e7ee2f-852e-ee30-2a20-1f84ebac70b3" testName="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS12_Works" computerName="DESKTOP-FJN63QD" duration="00:00:00.0050749" startTime="2026-12-14T15:30:14.3970309+03:00" endTime="2026-12-14T15:30:14.4017157+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="20a2223c-5eae-4037-8919-68697547a4a5" />
+    <UnitTestResult executionId="793365c1-c159-4778-8c96-b83d45bbe72d" testId="3b3f8ff1-c5aa-8533-51a2-1bda53459578" testName="TlsAudit.Tests.SeededDefectTests.WrongCN_IsDetected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0064745" startTime="2026-12-14T15:30:11.2769643+03:00" endTime="2026-12-14T15:30:11.2832376+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="793365c1-c159-4778-8c96-b83d45bbe72d" />
+    <UnitTestResult executionId="9e4f7fdd-0bac-45bd-b28e-30bf3e8a1862" testId="877667ce-2201-7376-d9b5-9f21bcd28c83" testName="TlsAudit.Tests.BaselineProtocolTests.TLS1_3_IsNotEnabled_Baseline" computerName="DESKTOP-FJN63QD" duration="00:00:00.0182777" startTime="2026-12-14T15:30:11.2087575+03:00" endTime="2026-12-14T15:30:11.2324151+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9e4f7fdd-0bac-45bd-b28e-30bf3e8a1862" />
+    <UnitTestResult executionId="6c01ab99-dd92-4b8d-b282-dcc29ac9be5e" testId="e7d564a4-ce07-5576-d0bd-250957d2a431" testName="TlsAudit.Tests.HardenedConfigTests.Intermediate_HasHSTS" computerName="DESKTOP-FJN63QD" duration="00:00:00.0064653" startTime="2026-12-14T15:30:13.3468288+03:00" endTime="2026-12-14T15:30:13.3526510+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6c01ab99-dd92-4b8d-b282-dcc29ac9be5e" />
+    <UnitTestResult executionId="35c81dab-9cef-46c7-af4e-0b567511ab5f" testId="dc4da66e-0f51-9af0-118f-43ed0cbef328" testName="TlsAudit.Tests.HardenedConfigTests.Modern_HasHSTS" computerName="DESKTOP-FJN63QD" duration="00:00:01.0436167" startTime="2026-12-14T15:30:13.3530689+03:00" endTime="2026-12-14T15:30:14.3965372+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="35c81dab-9cef-46c7-af4e-0b567511ab5f" />
+    <UnitTestResult executionId="36c2aa4c-f4c6-489d-9dd7-e1cdc10969ad" testId="2737dd2c-aee3-8f86-f2dc-456f6ba22840" testName="TlsAudit.Tests.HardenedConfigTests.Modern_TLS12_Rejected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0217831" startTime="2026-12-14T15:30:11.2097301+03:00" endTime="2026-12-14T15:30:11.2426080+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="36c2aa4c-f4c6-489d-9dd7-e1cdc10969ad" />
+    <UnitTestResult executionId="45a43186-e92c-4588-a25a-5f88a8164ea7" testId="4cde0477-ee13-ea23-a816-1387510d60ef" testName="TlsAudit.Tests.SeededDefectTests.ExpiredCert_IsDetected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0643225" startTime="2026-12-14T15:30:11.2097583+03:00" endTime="2026-12-14T15:30:11.2766835+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="45a43186-e92c-4588-a25a-5f88a8164ea7" />
+    <UnitTestResult executionId="8a4c43fc-ca51-4b34-9cd9-1887f7b87936" testId="ff074820-4742-8c9e-8103-18849977339f" testName="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS10_Rejected" computerName="DESKTOP-FJN63QD" duration="00:00:00.0045327" startTime="2026-12-14T15:30:11.2434574+03:00" endTime="2026-12-14T15:30:11.2434940+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8a4c43fc-ca51-4b34-9cd9-1887f7b87936" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Modern_HasHSTS" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="dc4da66e-0f51-9af0-118f-43ed0cbef328">
+      <Execution id="35c81dab-9cef-46c7-af4e-0b567511ab5f" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Modern_HasHSTS" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Modern_TLS12_Rejected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="2737dd2c-aee3-8f86-f2dc-456f6ba22840">
+      <Execution id="36c2aa4c-f4c6-489d-9dd7-e1cdc10969ad" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Modern_TLS12_Rejected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.BaselineProtocolTests.TLS1_0_IsEnabled_Baseline" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="911c8e4e-97b3-40b0-78d2-2da63233ca76">
+      <Execution id="3ac81936-4de6-4a5a-a1bb-22bf3a07c444" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.BaselineProtocolTests" name="TLS1_0_IsEnabled_Baseline" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Modern_TLS13_Works" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="4c21e93d-b758-aaf2-60c1-2ac306ee3b9f">
+      <Execution id="640bd116-d417-4174-bfbb-c694efc55fd5" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Modern_TLS13_Works" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.SeededDefectTests.Sha1Certificate_IsDetected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="f316c624-3c36-3e10-adbb-44ecf2052223">
+      <Execution id="eb4b0d81-b786-450c-8e27-a1bf5f2029be" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.SeededDefectTests" name="Sha1Certificate_IsDetected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS12_Works" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="83e7ee2f-852e-ee30-2a20-1f84ebac70b3">
+      <Execution id="20a2223c-5eae-4037-8919-68697547a4a5" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Intermediate_TLS12_Works" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Intermediate_HasHSTS" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="e7d564a4-ce07-5576-d0bd-250957d2a431">
+      <Execution id="6c01ab99-dd92-4b8d-b282-dcc29ac9be5e" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Intermediate_HasHSTS" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.SeededDefectTests.WrongCN_IsDetected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="3b3f8ff1-c5aa-8533-51a2-1bda53459578">
+      <Execution id="793365c1-c159-4778-8c96-b83d45bbe72d" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.SeededDefectTests" name="WrongCN_IsDetected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.SeededDefectTests.WeakProtocol_IsDetected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="f0e0c4f8-fe42-07b8-42c1-2fc8937b48de">
+      <Execution id="7f7fc54c-740a-4d31-8adf-706fdc731cb8" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.SeededDefectTests" name="WeakProtocol_IsDetected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.BaselineProtocolTests.TLS1_3_IsNotEnabled_Baseline" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="877667ce-2201-7376-d9b5-9f21bcd28c83">
+      <Execution id="9e4f7fdd-0bac-45bd-b28e-30bf3e8a1862" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.BaselineProtocolTests" name="TLS1_3_IsNotEnabled_Baseline" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS10_Rejected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="ff074820-4742-8c9e-8103-18849977339f">
+      <Execution id="8a4c43fc-ca51-4b34-9cd9-1887f7b87936" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Intermediate_TLS10_Rejected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.SeededDefectTests.ExpiredCert_IsDetected" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="4cde0477-ee13-ea23-a816-1387510d60ef">
+      <Execution id="45a43186-e92c-4588-a25a-5f88a8164ea7" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.SeededDefectTests" name="ExpiredCert_IsDetected" />
+    </UnitTest>
+    <UnitTest name="TlsAudit.Tests.HardenedConfigTests.Intermediate_TLS13_Works" storage="c:\users\umur\downloads\final\tls-audit\src\tlsaudit.tests\bin\debug\net11.0\tlsaudit.tests.dll" id="c23b69ff-1fd0-ac1d-f225-055db90adbb1">
+      <Execution id="4f677331-d29e-44cf-a2af-c851a589e115" />
+      <TestMethod codeBase="C:\Users\Umur\Downloads\Final\tls-audit\src\TlsAudit.Tests\bin\Debug\net11.0\TlsAudit.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TlsAudit.Tests.HardenedConfigTests" name="Intermediate_TLS13_Works" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="911c8e4e-97b3-40b0-78d2-2da63233ca76" executionId="3ac81936-4de6-4a5a-a1bb-22bf3a07c444" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f316c624-3c36-3e10-adbb-44ecf2052223" executionId="eb4b0d81-b786-450c-8e27-a1bf5f2029be" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4c21e93d-b758-aaf2-60c1-2ac306ee3b9f" executionId="640bd116-d417-4174-bfbb-c694efc55fd5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f0e0c4f8-fe42-07b8-42c1-2fc8937b48de" executionId="7f7fc54c-740a-4d31-8adf-706fdc731cb8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c23b69ff-1fd0-ac1d-f225-055db90adbb1" executionId="4f677331-d29e-44cf-a2af-c851a589e115" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="83e7ee2f-852e-ee30-2a20-1f84ebac70b3" executionId="20a2223c-5eae-4037-8919-68697547a4a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b3f8ff1-c5aa-8533-51a2-1bda53459578" executionId="793365c1-c159-4778-8c96-b83d45bbe72d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="877667ce-2201-7376-d9b5-9f21bcd28c83" executionId="9e4f7fdd-0bac-45bd-b28e-30bf3e8a1862" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e7d564a4-ce07-5576-d0bd-250957d2a431" executionId="6c01ab99-dd92-4b8d-b282-dcc29ac9be5e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dc4da66e-0f51-9af0-118f-43ed0cbef328" executionId="35c81dab-9cef-46c7-af4e-0b567511ab5f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2737dd2c-aee3-8f86-f2dc-456f6ba22840" executionId="36c2aa4c-f4c6-489d-9dd7-e1cdc10969ad" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4cde0477-ee13-ea23-a816-1387510d60ef" executionId="45a43186-e92c-4588-a25a-5f88a8164ea7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ff074820-4742-8c9e-8103-18849977339f" executionId="8a4c43fc-ca51-4b34-9cd9-1887f7b87936" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Bir Listede Olmayan Sonuçlar" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Yüklenen Tüm Sonuçlar" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="13" executed="13" passed="13" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 11.0.1)&#xD;
+[xUnit.net 00:00:00.06]   Discovering: TlsAudit.Tests&#xD;
+[xUnit.net 00:00:00.09]   Discovered:  TlsAudit.Tests&#xD;
+[xUnit.net 00:00:00.10]   Starting:    TlsAudit.Tests&#xD;
+[xUnit.net 00:00:03.31]   Finished:    TlsAudit.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

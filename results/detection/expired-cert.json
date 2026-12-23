@@ -1,0 +1,15 @@
+{
+  "container": "expired-cert",
+  "timestamp": "2026-12-23T14:45:06.5789958Z",
+  "results": [
+    {
+      "id": "EC-01",
+      "container": "expired-cert",
+      "description": "Certificate expired",
+      "severity": "Critical",
+      "detected": true,
+      "evidence": "notAfter=2020-01-01T03:00:00.0000000\u002B03:00",
+      "tool": "C#-X509Certificate2"
+    }
+  ]
+}

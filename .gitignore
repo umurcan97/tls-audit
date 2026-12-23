@@ -5,7 +5,6 @@ certs/*.key
 certs/*.crt
 certs/*.srl
 certs/*.csr
-results/
 
 # Visual Studio
 .vs/

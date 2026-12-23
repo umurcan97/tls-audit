@@ -1,0 +1,128 @@
+{
+  "container": "wrong-cn",
+  "port": 8447,
+  "timestamp": "2026-12-23T14:45:09.7149723Z",
+  "endpoint": {
+    "host": "localhost",
+    "resolvedIp": "::1",
+    "resolvedFamily": "IPv6"
+  },
+  "tcp": {
+    "connected": true,
+    "connectTimeMs": 0.55,
+    "localPort": 64403,
+    "remotePort": 8447,
+    "error": null
+  },
+  "tls": {
+    "negotiatedProtocol": "Tls12",
+    "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+    "handshakeTimeMs": 5.97,
+    "isEncrypted": true,
+    "isSigned": true,
+    "isMutuallyAuthenticated": false,
+    "success": true,
+    "error": null
+  },
+  "protocols": {
+    "tls10": {
+      "supported": false,
+      "handshakeTimeMs": 2.52,
+      "error": "AuthenticationException: Authentication failed, see inner exception.",
+      "method": "SslStream"
+    },
+    "tls11": {
+      "supported": false,
+      "handshakeTimeMs": 2.28,
+      "error": "AuthenticationException: Authentication failed, see inner exception.",
+      "method": "SslStream"
+    },
+    "tls12": {
+      "supported": true,
+      "handshakeTimeMs": 4.66,
+      "error": null,
+      "method": "SslStream"
+    },
+    "tls13": {
+      "supported": true,
+      "handshakeTimeMs": 1053.2,
+      "error": null,
+      "method": "openssl"
+    }
+  },
+  "ciphers": {
+    "negotiatedWithDefault": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+    "weakAccepted": [
+      "RC4-SHA",
+      "DES-CBC3-SHA"
+    ],
+    "weakRejected": [
+      "NULL-SHA"
+    ],
+    "weakAttempts": [
+      {
+        "cipher": "RC4-SHA",
+        "accepted": true,
+        "negotiated": "RC4-SHA",
+        "error": null,
+        "method": "openssl"
+      },
+      {
+        "cipher": "DES-CBC3-SHA",
+        "accepted": true,
+        "negotiated": "DES-CBC3-SHA",
+        "error": null,
+        "method": "openssl"
+      },
+      {
+        "cipher": "NULL-SHA",
+        "accepted": false,
+        "negotiated": null,
+        "error": "40520000:error:0A0000B5:SSL routines:ssl_cipher_list_to_bytes:no ciphers available:ssl\\ssl_ciph.c:2372:No ciphers enabled for max supported SSL/TLS version",
+        "method": "openssl"
+      }
+    ]
+  },
+  "certificate": {
+    "subject": "CN=wronghost.local",
+    "issuer": "CN=TLS-Audit-Test-Root-CA",
+    "serialNumber": "2A0221D64382B8792576781280892B69D0668A29",
+    "thumbprint": "0BBDFB9F092A4D7D7FED05AFDB7C7FA8764BFA61",
+    "notBefore": "2026-12-14T10:29:19Z",
+    "notAfter": "2027-12-14T10:29:19Z",
+    "isExpired": false,
+    "signatureAlgorithm": "sha256RSA",
+    "isSha1": false,
+    "keyAlgorithm": "RSA",
+    "keySizeBits": 2048,
+    "san": [],
+    "commonName": "wronghost.local",
+    "hostnameMatches": false,
+    "chainErrors": "RemoteCertificateNameMismatch, RemoteCertificateChainErrors",
+    "chain": [
+      "CN=wronghost.local"
+    ]
+  },
+  "http": {
+    "statusCode": 200,
+    "statusLine": "HTTP/1.1 200 OK",
+    "server": "nginx/1.24.0",
+    "hstsPresent": false,
+    "hstsValue": null,
+    "responseTimeMs": 44.88,
+    "error": null
+  },
+  "ocsp": {
+    "staplingPresent": false,
+    "responseStatus": null,
+    "error": null
+  },
+  "defects": [],
+  "summary": {
+    "defectsExpected": 0,
+    "defectsDetected": 0,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0
+  }
+}

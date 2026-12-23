@@ -1,0 +1,128 @@
+{
+  "container": "baseline",
+  "port": 8443,
+  "timestamp": "2026-12-23T14:45:12.0967464Z",
+  "endpoint": {
+    "host": "localhost",
+    "resolvedIp": "::1",
+    "resolvedFamily": "IPv6"
+  },
+  "tcp": {
+    "connected": true,
+    "connectTimeMs": 0.39,
+    "localPort": 64421,
+    "remotePort": 8443,
+    "error": null
+  },
+  "tls": {
+    "negotiatedProtocol": "Tls12",
+    "negotiatedCipher": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+    "handshakeTimeMs": 4.6,
+    "isEncrypted": true,
+    "isSigned": true,
+    "isMutuallyAuthenticated": false,
+    "success": true,
+    "error": null
+  },
+  "protocols": {
+    "tls10": {
+      "supported": true,
+      "handshakeTimeMs": 3.96,
+      "error": null,
+      "method": "SslStream"
+    },
+    "tls11": {
+      "supported": true,
+      "handshakeTimeMs": 4.46,
+      "error": null,
+      "method": "SslStream"
+    },
+    "tls12": {
+      "supported": true,
+      "handshakeTimeMs": 3.92,
+      "error": null,
+      "method": "SslStream"
+    },
+    "tls13": {
+      "supported": false,
+      "handshakeTimeMs": 44.89,
+      "error": "1C3D0000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl\\record\\rec_layer_s3.c:921:SSL alert number 70",
+      "method": "openssl"
+    }
+  },
+  "ciphers": {
+    "negotiatedWithDefault": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+    "weakAccepted": [
+      "RC4-SHA",
+      "DES-CBC3-SHA"
+    ],
+    "weakRejected": [
+      "NULL-SHA"
+    ],
+    "weakAttempts": [
+      {
+        "cipher": "RC4-SHA",
+        "accepted": true,
+        "negotiated": "RC4-SHA",
+        "error": null,
+        "method": "openssl"
+      },
+      {
+        "cipher": "DES-CBC3-SHA",
+        "accepted": true,
+        "negotiated": "DES-CBC3-SHA",
+        "error": null,
+        "method": "openssl"
+      },
+      {
+        "cipher": "NULL-SHA",
+        "accepted": false,
+        "negotiated": null,
+        "error": "8C320000:error:0A0000B5:SSL routines:ssl_cipher_list_to_bytes:no ciphers available:ssl\\ssl_ciph.c:2372:No ciphers enabled for max supported SSL/TLS version",
+        "method": "openssl"
+      }
+    ]
+  },
+  "certificate": {
+    "subject": "CN=localhost",
+    "issuer": "CN=TLS-Audit-Test-Root-CA",
+    "serialNumber": "2A0221D64382B8792576781280892B69D0668A28",
+    "thumbprint": "D59026525B5382703EAEA2ED6B03843318FFF5A1",
+    "notBefore": "2026-12-14T10:28:45Z",
+    "notAfter": "2027-12-14T10:28:45Z",
+    "isExpired": false,
+    "signatureAlgorithm": "sha256RSA",
+    "isSha1": false,
+    "keyAlgorithm": "RSA",
+    "keySizeBits": 2048,
+    "san": [],
+    "commonName": "localhost",
+    "hostnameMatches": true,
+    "chainErrors": "RemoteCertificateChainErrors",
+    "chain": [
+      "CN=localhost"
+    ]
+  },
+  "http": {
+    "statusCode": 200,
+    "statusLine": "HTTP/1.1 200 OK",
+    "server": "nginx/1.24.0",
+    "hstsPresent": false,
+    "hstsValue": null,
+    "responseTimeMs": 45.53,
+    "error": null
+  },
+  "ocsp": {
+    "staplingPresent": false,
+    "responseStatus": null,
+    "error": null
+  },
+  "defects": [],
+  "summary": {
+    "defectsExpected": 0,
+    "defectsDetected": 0,
+    "precision": 0,
+    "recall": 0,
+    "f1": 0
+  }
+}

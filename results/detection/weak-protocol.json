@@ -1,0 +1,15 @@
+{
+  "container": "weak-protocol",
+  "timestamp": "2026-12-23T14:45:06.6315949Z",
+  "results": [
+    {
+      "id": "WP-01",
+      "container": "weak-cipher",
+      "description": "Weak protocol enabled (TLS 1.0/1.1 only, TLS 1.2 rejected)",
+      "severity": "High",
+      "detected": true,
+      "evidence": "TLS 1.2 handshake failed",
+      "tool": "C#-SslStream"
+    }
+  ]
+}

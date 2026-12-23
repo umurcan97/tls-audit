@@ -1,0 +1,15 @@
+{
+  "container": "baseline",
+  "timestamp": "2026-12-23T14:45:06.6249022Z",
+  "results": [
+    {
+      "id": "BL-06",
+      "container": "baseline",
+      "description": "SHA-1 signed certificate",
+      "severity": "High",
+      "detected": true,
+      "evidence": "SignatureAlgorithm=sha1RSA",
+      "tool": "C#-X509Certificate2"
+    }
+  ]
+}

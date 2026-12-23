@@ -1,0 +1,15 @@
+{
+  "container": "wrong-cn",
+  "timestamp": "2026-12-23T14:45:06.6081675Z",
+  "results": [
+    {
+      "id": "WH-01",
+      "container": "wrong-cn",
+      "description": "Certificate CN/SAN mismatch",
+      "severity": "High",
+      "detected": true,
+      "evidence": "CN=wronghost.local",
+      "tool": "C#-X509Certificate2"
+    }
+  ]
+}
