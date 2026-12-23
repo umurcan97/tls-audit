@@ -20,9 +20,9 @@ public static class TlsProfileCollector
         profile.Endpoint = CollectEndpoint(host);
         profile.Tcp = CollectTcp(host, port);
         profile.Tls = CollectTls(host, port);
+        profile.Protocols = CollectProtocols(host, port);
 
         // Sonraki parcalarda doldurulacak:
-        // profile.Protocols   = CollectProtocols(host, port);
         // profile.Certificate = CollectCertificate(host, port);
         // profile.Http        = CollectHttp(host, port);
         // profile.Ocsp        = CollectOcsp(host, port);
@@ -120,6 +120,101 @@ public static class TlsProfileCollector
         }
 
         return info;
+    }
+
+    private static ProtocolMatrix CollectProtocols(string host, int port)
+    {
+        var matrix = new ProtocolMatrix();
+
+        matrix.Tls10 = ProbeProtocol(host, port, SslProtocols.Tls, "tls1", "TLSv1");
+        matrix.Tls11 = ProbeProtocol(host, port, SslProtocols.Tls11, "tls1_1", "TLSv1.1");
+        matrix.Tls12 = ProbeProtocol(host, port, SslProtocols.Tls12, "tls1_2", "TLSv1.2");
+        matrix.Tls13 = ProbeProtocol(host, port, SslProtocols.Tls13, "tls1_3", "TLSv1.3");
+
+        return matrix;
+    }
+
+    private static ProtocolSupport ProbeProtocol(string host, int port, SslProtocols protocol,
+        string opensslFlag, string expectedMarker)
+    {
+        var support = new ProtocolSupport();
+
+        // TLS 1.3 Windows 10 Schannel tarafindan desteklenmez; dogrudan openssl kullan
+        if (protocol == SslProtocols.Tls13)
+        {
+            return ProbeWithOpenSsl(host, port, opensslFlag, expectedMarker);
+        }
+
+        // Once SslStream dene
+        var sslResult = TrySslStreamHandshake(host, port, protocol);
+        if (sslResult.Protocol != null)
+        {
+            support.Supported = true;
+            support.HandshakeTimeMs = sslResult.TimeMs;
+            support.Method = "SslStream";
+            return support;
+        }
+
+        // SslStream basarisiz olduysa openssl fallback dene (TLS 1.0/1.1 icin)
+        var fallback = ProbeWithOpenSsl(host, port, opensslFlag, expectedMarker);
+        if (fallback.Supported)
+        {
+            fallback.Method = "openssl";
+            return fallback;
+        }
+
+        // Ikisi de basarisiz
+        support.Supported = false;
+        support.HandshakeTimeMs = sslResult.TimeMs;
+        support.Error = sslResult.Error;
+        support.Method = "SslStream";
+        return support;
+    }
+
+    private static ProtocolSupport ProbeWithOpenSsl(string host, int port, string opensslFlag, string expectedMarker)
+    {
+        var support = new ProtocolSupport();
+        var sw = Stopwatch.StartNew();
+
+        try
+        {
+            var output = RunOpenSsl(host, port, opensslFlag);
+            sw.Stop();
+
+            if (output.Contains(expectedMarker))
+            {
+                support.Supported = true;
+                support.HandshakeTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+                support.Method = "openssl";
+            }
+            else
+            {
+                support.Supported = false;
+                support.HandshakeTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+                support.Error = FirstNonEmptyLine(output);
+                support.Method = "openssl";
+            }
+        }
+        catch (System.Exception ex)
+        {
+            sw.Stop();
+            support.Supported = false;
+            support.HandshakeTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+            support.Error = ex.GetType().Name + ": " + ex.Message;
+            support.Method = "openssl";
+        }
+
+        return support;
+    }
+
+    private static string FirstNonEmptyLine(string text)
+    {
+        foreach (var line in text.Split(new[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length > 0) return trimmed;
+        }
+        return "";
     }
 
     private static (string? Protocol, string? Cipher, double TimeMs, string? Error) TrySslStreamHandshake(
