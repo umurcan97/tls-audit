@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -23,7 +23,7 @@ public static class TlsProfileCollector
         profile.Protocols = CollectProtocols(host, port);
 
         // Sonraki parcalarda doldurulacak:
-        // profile.Certificate = CollectCertificate(host, port);
+        profile.Certificate = CollectCertificate(host, port);
         // profile.Http        = CollectHttp(host, port);
         // profile.Ocsp        = CollectOcsp(host, port);
         // profile.Ciphers     = CollectWeakCiphers(host, port);
@@ -272,5 +272,79 @@ public static class TlsProfileCollector
         process.WaitForExit(10000);
 
         return stdout + "\n" + stderr;
+    }
+
+    private static CertificateInfo CollectCertificate(string host, int port)
+    {
+        var info = new CertificateInfo();
+        var capturedErrors = SslPolicyErrors.None;
+
+        try
+        {
+            using var client = new TcpClient(host, port);
+            using var ssl = new SslStream(client.GetStream(), false,
+                (_, _, _, errors) => { capturedErrors = errors; return true; });
+
+            ssl.AuthenticateAsClient(new SslClientAuthenticationOptions
+            {
+                TargetHost = host,
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
+                CertificateRevocationCheckMode = X509RevocationMode.NoCheck
+            });
+
+            if (ssl.RemoteCertificate is null)
+            {
+                info.ChainErrors = capturedErrors.ToString();
+                return info;
+            }
+
+            var cert = new X509Certificate2(ssl.RemoteCertificate);
+
+            info.Subject = cert.Subject;
+            info.Issuer = cert.Issuer;
+            info.SerialNumber = cert.SerialNumber;
+            info.Thumbprint = cert.Thumbprint;
+            info.NotBefore = cert.NotBefore.ToUniversalTime();
+            info.NotAfter = cert.NotAfter.ToUniversalTime();
+            info.IsExpired = cert.NotAfter.ToUniversalTime() < System.DateTime.UtcNow;
+
+            info.SignatureAlgorithm = cert.SignatureAlgorithm.FriendlyName ?? "";
+            info.IsSha1 = info.SignatureAlgorithm.ToLower().Contains("sha1");
+
+            info.KeyAlgorithm = cert.PublicKey.Oid.FriendlyName ?? "";
+            try { info.KeySizeBits = cert.PublicKey.Key.KeySize; } catch { info.KeySizeBits = 0; }
+
+            info.CommonName = cert.GetNameInfo(X509NameType.SimpleName, false);
+            var dnsName = cert.GetNameInfo(X509NameType.DnsName, false);
+            info.HostnameMatches = string.Equals(dnsName, host, System.StringComparison.OrdinalIgnoreCase)
+                                   || string.Equals(info.CommonName, host, System.StringComparison.OrdinalIgnoreCase);
+
+            info.ChainErrors = capturedErrors.ToString();
+            info.Chain = GetChainSubjects(cert);
+        }
+        catch (System.Exception ex)
+        {
+            info.ChainErrors = ex.GetType().Name + ": " + ex.Message;
+        }
+
+        return info;
+    }
+
+    private static System.Collections.Generic.List<string> GetChainSubjects(X509Certificate2 cert)
+    {
+        var result = new System.Collections.Generic.List<string>();
+        try
+        {
+            using var chain = new X509Chain();
+            chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+            chain.Build(cert);
+            foreach (var element in chain.ChainElements)
+                result.Add(element.Certificate.Subject);
+        }
+        catch
+        {
+            // zincir olusturulamazsa bos liste doner
+        }
+        return result;
     }
 }
