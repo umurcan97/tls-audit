@@ -24,8 +24,8 @@ public static class TlsProfileCollector
 
         // Sonraki parcalarda doldurulacak:
         profile.Certificate = CollectCertificate(host, port);
-        // profile.Http        = CollectHttp(host, port);
-        // profile.Ocsp        = CollectOcsp(host, port);
+        profile.Http        = CollectHttp(host, port);
+        profile.Ocsp        = CollectOcsp(host, port);
         // profile.Ciphers     = CollectWeakCiphers(host, port);
 
         return profile;
@@ -346,5 +346,88 @@ public static class TlsProfileCollector
             // zincir olusturulamazsa bos liste doner
         }
         return result;
+    }
+
+    private static HttpInfo CollectHttp(string host, int port)
+    {
+        var info = new HttpInfo();
+        var sw = Stopwatch.StartNew();
+
+        try
+        {
+            using var client = new TcpClient(host, port);
+            using var ssl = new SslStream(client.GetStream(), false,
+                (_, _, _, _) => true);
+
+            ssl.AuthenticateAsClient(new SslClientAuthenticationOptions
+            {
+                TargetHost = host,
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
+                CertificateRevocationCheckMode = X509RevocationMode.NoCheck
+            });
+
+            var request = $"HEAD / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n";
+            ssl.Write(System.Text.Encoding.ASCII.GetBytes(request));
+            ssl.Flush();
+
+            using var reader = new System.IO.StreamReader(ssl, System.Text.Encoding.ASCII);
+            var response = reader.ReadToEnd();
+            sw.Stop();
+
+            info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+
+            var lines = response.Split(new[] { "\r\n" }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (lines.Length > 0)
+            {
+                info.StatusLine = lines[0].Trim();
+                var parts = info.StatusLine.Split(' ');
+                if (parts.Length >= 2 && int.TryParse(parts[1], out var code))
+                    info.StatusCode = code;
+            }
+
+            foreach (var line in lines)
+            {
+                if (line.StartsWith("Server:", System.StringComparison.OrdinalIgnoreCase))
+                    info.Server = line.Substring("Server:".Length).Trim();
+                if (line.StartsWith("Strict-Transport-Security:", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    info.HstsPresent = true;
+                    info.HstsValue = line.Substring("Strict-Transport-Security:".Length).Trim();
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            sw.Stop();
+            info.ResponseTimeMs = System.Math.Round(sw.Elapsed.TotalMilliseconds, 2);
+            info.Error = ex.GetType().Name + ": " + ex.Message;
+        }
+
+        return info;
+    }
+
+    private static OcspInfo CollectOcsp(string host, int port)
+    {
+        var info = new OcspInfo();
+
+        try
+        {
+            var output = RunOpenSsl(host, port, "tls1_2", "-status");
+
+            var idx = output.IndexOf("OCSP Response Status:", System.StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                var lineEnd = output.IndexOfAny(new[] { '\r', '\n' }, idx);
+                var line = lineEnd > idx ? output.Substring(idx, lineEnd - idx) : output.Substring(idx);
+                info.ResponseStatus = line.Substring("OCSP Response Status:".Length).Trim();
+                info.StaplingPresent = info.ResponseStatus.Equals("successful", System.StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch (System.Exception ex)
+        {
+            info.Error = ex.GetType().Name + ": " + ex.Message;
+        }
+
+        return info;
     }
 }
