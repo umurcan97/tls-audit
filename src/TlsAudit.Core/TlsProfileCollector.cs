@@ -26,7 +26,7 @@ public static class TlsProfileCollector
         profile.Certificate = CollectCertificate(host, port);
         profile.Http        = CollectHttp(host, port);
         profile.Ocsp        = CollectOcsp(host, port);
-        // profile.Ciphers     = CollectWeakCiphers(host, port);
+        profile.Ciphers     = CollectWeakCiphers(host, port, profile.Tls.NegotiatedCipher);
 
         return profile;
     }
@@ -426,6 +426,68 @@ public static class TlsProfileCollector
         catch (System.Exception ex)
         {
             info.Error = ex.GetType().Name + ": " + ex.Message;
+        }
+
+        return info;
+    }
+
+    private static CipherInfo CollectWeakCiphers(string host, int port, string? defaultCipher)
+    {
+        var info = new CipherInfo { NegotiatedWithDefault = defaultCipher };
+
+        var candidates = new[]
+        {
+            "RC4-SHA",
+            "DES-CBC3-SHA",
+            "NULL-SHA"
+        };
+
+        foreach (var cipher in candidates)
+        {
+            var attempt = new CipherAttempt
+            {
+                Cipher = cipher,
+                Method = "openssl"
+            };
+
+            try
+            {
+                var output = RunOpenSsl(host, port, "tls1_2", "-cipher " + cipher);
+
+                // Kabul edildi mi? Cipher adi (RC4 / 3DES / NULL) ciktida gorunuyorsa
+                var marker = cipher switch
+                {
+                    "RC4-SHA" => "RC4",
+                    "DES-CBC3-SHA" => "3DES",
+                    "NULL-SHA" => "NULL",
+                    _ => cipher
+                };
+
+                var normalized = output.Replace("DES-CBC3", "3DES");
+                var accepted = normalized.Contains(marker);
+
+                attempt.Accepted = accepted;
+                if (accepted)
+                {
+                    attempt.Negotiated = cipher;
+                }
+                else
+                {
+                    attempt.Error = FirstNonEmptyLine(output);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                attempt.Accepted = false;
+                attempt.Error = ex.GetType().Name + ": " + ex.Message;
+            }
+
+            info.WeakAttempts.Add(attempt);
+
+            if (attempt.Accepted)
+                info.WeakAccepted.Add(attempt.Cipher);
+            else
+                info.WeakRejected.Add(attempt.Cipher);
         }
 
         return info;
