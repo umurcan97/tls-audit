@@ -1,8 +1,8 @@
-﻿# TLS Audit & Hardening
+# TLS Audit & Hardening
 
 **Authors:** Umur Can, Ozge Olgac
 
-Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme ve sertlestirme projesi.
+Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme, sertlestirme ve tam TLS profili cikarma projesi.
 
 ## On Kosullar
 - Docker Desktop (WSL 2 backend)
@@ -18,27 +18,35 @@ Yerel Docker lab ortaminda TLS yapilandirmalarini denetleme ve sertlestirme proj
 
     dotnet test
 
+Toplam 29 test: 28 pass, 1 skip (NULL cipher - OpenSSL 4.x desteklemiyor).
+
 ## Baseline Hedef
 https://localhost:8443 - kasten zayif TLS yapilandirmasi
-(TLS 1.0/1.1 acik, RC4/3DES/NULL cipher'lar, SHA-1 sertifika, HSTS yok).
+(TLS 1.0/1.1 acik, RC4/3DES cipher'lar, HSTS yok; sertifika valid-cert.pem/SHA-256).
+
+Not: SHA-1 sertifika tespiti dosya seviyesinde test edilir (Sha1Certificate_IsDetected, certs/sha1-cert.pem).
+nginx 1.24 + OpenSSL 3.x, SHA-1 sertifikayi yukleme asamasinda reddettigi icin (ca md too weak)
+canli baseline valid-cert.pem (SHA-256) kullanir.
 
 ## Onemli Notlar
 - nginx:1.24-alpine kullaniliyor; 1.27-alpine SHA-1 sertifikasini reddediyor (OpenSSL 3.x ca md too weak).
 - ssl_conf_command CipherString "DEFAULT:@SECLEVEL=0" satiri OpenSSL security level'i dusurur.
-- OpenSSL 4.x TLS 1.0 istemci destegini kaldirdi; TLS 1.0 dogrulamasi .NET SslStream ile yapilir.
+- OpenSSL 4.x TLS 1.0/1.1 istemci destegini kaldirdi; bu protokoller .NET SslStream ile dogrulanir.
 - Windows 10 Schannel TLS 1.3 desteklemez; TLS 1.3 testleri openssl ile yapilir.
+- Zayif cipher denemeleri (RC4/3DES/NULL) openssl -cipher ile yapilir (Schannel CipherSuitesPolicy desteklemez).
 
 ## Faz 2 - Baseline
 
 | Container | Port | Config |
 |-----------|------|--------|
-| baseline | 8443 | TLS 1.0/1.1/1.2, SHA-1 cert, weak ciphers |
+| baseline | 8443 | TLS 1.0/1.1/1.2, weak ciphers (RC4/3DES), HSTS yok, OCSP yok; valid-cert.pem (SHA-256) |
 
 ## Faz 3 - Seeded Defect Containers
 
 | Container | Port | Seeded Defect | Defect ID | Test |
 |-----------|------|---------------|-----------|------|
-| baseline | 8443 | TLS 1.0/1.1, SHA-1 cert, weak ciphers | BL-01..BL-08 | 2 tests |
+| baseline | 8443 | TLS 1.0/1.1, RC4/3DES, HSTS yok, OCSP yok | BL-01..BL-05, BL-07, BL-08 | 7 live tests |
+| baseline | 8443 | SHA-1 sertifika (dosya seviyesi) | BL-06 | Sha1Certificate_IsDetected |
 | expired-cert | 8446 | Expired certificate | EC-01 | ExpiredCert_IsDetected |
 | wrong-cn | 8447 | CN/SAN mismatch | WH-01 | WrongCN_IsDetected |
 | weak-cipher | 8448 | TLS 1.0/1.1 only (TLS 1.2 rejected) | WP-01 | WeakProtocol_IsDetected |
@@ -50,13 +58,15 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
 | hardened-intermediate | 8444 | Mozilla Intermediate | TLS 1.2+1.3, strong ciphers, HSTS, OCSP |
 | hardened-modern | 8445 | Mozilla Modern | TLS 1.3 only, HSTS, OCSP |
 
-## Test Suite (17 tests)
+## Test Suite (29 tests)
 
 - BaselineProtocolTests: 2 tests (TLS 1.0 enabled, TLS 1.3 rejected)
-- SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1)
+- BaselineExtendedTests: 6 tests (TLS 1.1, RC4, 3DES, NULL[skip], HSTS, OCSP)
+- SeededDefectTests: 4 tests (expired cert, wrong CN, weak protocol, SHA-1 file-level)
 - HardenedConfigTests: 7 tests (TLS 1.2/1.3, HSTS, TLS 1.0/1.2 rejection)
 - LatencyTests: 1 test (baseline, intermediate, modern)
-- MetricsTests: 3 tests (baseline, seeded, hardened)
+- MetricsTests: 3 tests (baseline 7/7, seeded 3/3, hardened 0/0)
+- TlsProfileTests: 6 tests (full TLS profile per container -> JSON)
 
 ## Faz 5 - Latency Measurement
 
@@ -68,8 +78,8 @@ https://localhost:8443 - kasten zayif TLS yapilandirmasi
 
 Cohen's d:
 - Baseline vs Intermediate: -0.131 (negligible)
-- Baseline vs Modern: 138.831 (large, but artifact of openssl process overhead)
-- Intermediate vs Modern: 143.205 (large, but artifact of openssl process overhead)
+- Baseline vs Modern: 138.831 (large, artifact of openssl process overhead)
+- Intermediate vs Modern: 143.205 (large, artifact of openssl process overhead)
 
 Key finding: Hardening does NOT add latency. Intermediate is slightly faster
 and more consistent than baseline. Modern measurements are dominated by
@@ -77,15 +87,15 @@ openssl process startup overhead (~1050 ms), not actual TLS handshake time.
 
 ## Faz 6 - Metrics (Precision/Recall/F1)
 
-### Baseline
+### Baseline (7 live weaknesses)
 | Metric | Value |
 |--------|-------|
-| True Positives | 2 (BL-01 TLS 1.0, BL-06 SHA-1) |
+| True Positives | 7 (BL-01, BL-02, BL-03, BL-04, BL-05, BL-07, BL-08) |
 | False Positives | 0 |
-| False Negatives | 6 (BL-02, BL-03, BL-04, BL-05, BL-07, BL-08) |
+| False Negatives | 0 |
 | Precision | 1.0 |
-| Recall | 0.25 |
-| F1 | 0.4 |
+| Recall | 1.0 |
+| F1 | 1.0 |
 
 ### Seeded Defects
 | Metric | Value |
@@ -99,6 +109,22 @@ openssl process startup overhead (~1050 ms), not actual TLS handshake time.
 
 ### Hardened
 - Zero defects expected, zero detected, zero false positives
+
+## Faz 7 - Full TLS Profile JSON
+
+TlsProfileCollector her konteyner icin tam TLS durum fotografi cikarir:
+- endpoint (host, resolved IP, IPv4/IPv6)
+- tcp (connected, connectTimeMs, localPort, remotePort, error)
+- tls (negotiatedProtocol, negotiatedCipher, handshakeTimeMs, isEncrypted, isSigned, isMutuallyAuthenticated)
+- protocols (TLS 1.0/1.1/1.2/1.3 destek matrisi, method: SslStream/openssl, sure, hata)
+- ciphers (negotiatedWithDefault, weakAccepted, weakRejected, weakAttempts)
+- certificate (subject, issuer, serial, thumbprint, notBefore, notAfter, isExpired,
+  signatureAlgorithm, isSha1, keyAlgorithm, keySizeBits, san, commonName, hostnameMatches, chainErrors, chain)
+- http (statusCode, statusLine, server, hstsPresent, hstsValue, responseTimeMs)
+- ocsp (staplingPresent, responseStatus)
+- defects, summary (opsiyonel - testlerden doldurulur)
+
+Cikti: results/profiles/{container}.json (6 dosya)
 
 ## Detection Results
 
@@ -119,6 +145,16 @@ Results are in results/metrics/:
 - baseline-metrics.json
 - seeded-metrics.json
 
+## Profile Results
+
+Full TLS profiles are in results/profiles/:
+- baseline.json
+- hardened-intermediate.json
+- hardened-modern.json
+- expired-cert.json
+- wrong-cn.json
+- weak-cipher.json
+
 ## Proje Yapisi
 
     tls-audit/
@@ -130,11 +166,17 @@ Results are in results/metrics/:
       configs/weak-cipher/nginx.conf
       certs/generate-certs.ps1
       src/TlsAudit.Core/
+      src/TlsAudit.Core/Models/
+      src/TlsAudit.Core/TlsProfileCollector.cs
+      src/TlsAudit.Core/ProfileWriter.cs
       src/TlsAudit.Tests/
       docs/ground-truth.md
+      references/
       results/detection/
       results/performance/
       results/metrics/
+      results/profiles/
+      report/
+      slides/
       docker-compose.yml
       README.md
-
