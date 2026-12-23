@@ -68,7 +68,7 @@ All on isolated Docker network - no external systems contacted
 | Recall | 1.0 | 1.0 | N/A |
 | F1 | 1.0 | 1.0 | N/A |
 
-**Result:** C# harness achieves perfect precision and recall for all 8 baseline weaknesses and 3 seeded defects
+**Result:** C# harness achieves precision=recall=F1=1.0 for 7 live baseline weaknesses + 1 file-level SHA-1 and 3 seeded defects
 
 ***
 
@@ -115,7 +115,7 @@ None of these change the core conclusion: automated auditing is fast and accurat
 
 # Conclusion & Recommendation
 
-**Audit:** C# harness achieves precision=recall=F1=1.0 for all 8 baseline weaknesses
+**Audit:** C# harness achieves precision=recall=F1=1.0 for 7 live baseline weaknesses (+ SHA-1 file-level)
 
 **Harden:** Intermediate profile = zero defects, negligible latency (Cohens d = -0.131)
 
@@ -129,9 +129,9 @@ None of these change the core conclusion: automated auditing is fast and accurat
 
 **Project completed by:** Umur Can, Ozge Olgac (CYS5021 Topic 10)
 
-**Contributions:**
-- Umur Can: Docker environment, C# test harness, metrics, latency measurement, report drafting
-- Ozge Olgac: Report review, requirements compliance, presentation preparation, Q&A preparation
+**Contributions (equal):**
+- Umur Can & Ozge Olgac: Docker lab, certificate generation, C# test harness (35 tests), TLS profile models/collector/writer, latency measurement, metrics, report, slides
+
 
 
 **AI use:** Claude (Anthropic) for code generation, documentation, debugging. All AI output validated with dotnet test.
@@ -142,8 +142,11 @@ None of these change the core conclusion: automated auditing is fast and accurat
 
 **Repository:** [tls-audit]
 
-**Key numbers:** 6 containers, 23 tests, precision=recall=1.0, Cohens d = -0.131
+**Key numbers:** 6 containers, 35 tests, 6 profile JSONs, precision=recall=1.0, Cohens d = -0.131
 
 **Thank you!**
+
+
+
 
 
