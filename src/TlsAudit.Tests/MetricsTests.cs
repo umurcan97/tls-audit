@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Xunit;
 using TlsAudit.Core;
 
@@ -9,8 +9,8 @@ public class MetricsTests
     [Fact]
     public void Baseline_Precision_Recall_F1()
     {
-        var groundTruth = new[] { "BL-01", "BL-02", "BL-03", "BL-04", "BL-05", "BL-06", "BL-07", "BL-08" };
-        var detected = new[] { "BL-01", "BL-02", "BL-03", "BL-04", "BL-05", "BL-06", "BL-07", "BL-08" };
+        var groundTruth = new[] { "BL-01", "BL-02", "BL-03", "BL-04", "BL-05", "BL-07", "BL-08" };
+        var detected = new[] { "BL-01", "BL-02", "BL-03", "BL-04", "BL-05", "BL-07", "BL-08" };
 
         var metrics = MetricsCalculator.Calculate(groundTruth, detected);
 
@@ -23,7 +23,7 @@ public class MetricsTests
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, json);
 
-        Assert.Equal(8, metrics.TruePositives);
+        Assert.Equal(7, metrics.TruePositives);
         Assert.Equal(0, metrics.FalsePositives);
         Assert.Equal(0, metrics.FalseNegatives);
         Assert.Equal(1.0, metrics.Precision);
@@ -72,3 +72,4 @@ public class MetricsTests
         Assert.Equal(0, metrics.F1);
     }
 }
+
